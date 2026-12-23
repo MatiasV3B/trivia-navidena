@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
-import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { HOST_PIN_STORAGE_KEY } from '../lib/constants';
 import { computeRemainingMs, sortLeaderboard } from '../lib/scoring';
@@ -9,6 +8,7 @@ import { holidayAudio } from '../lib/audio';
 import { useTriviaRealtime } from '../lib/useTriviaRealtime';
 import { HostPinGate } from '../components/HostPinGate';
 import { HostLobby } from '../components/host/HostLobby';
+import { HostGetReady } from '../components/host/HostGetReady';
 import { HostQuestion } from '../components/host/HostQuestion';
 import { HostReveal } from '../components/host/HostReveal';
 import { HostPodium } from '../components/host/HostPodium';
@@ -53,7 +53,7 @@ export function HostView() {
 
     if (room.phase === 'GET_READY') {
       const sec = Math.max(1, Math.ceil(remainingMs / 1000));
-      if (lastCountdownSecRef.current !== sec) {
+      if (sec <= 3 && lastCountdownSecRef.current !== sec) {
         lastCountdownSecRef.current = sec;
         holidayAudio.playCountdown(sec);
       }
@@ -151,31 +151,12 @@ export function HostView() {
       )}
 
       {room.phase === 'GET_READY' && (
-        <div
-          style={{
-            minHeight: '100dvh',
-            display: 'grid',
-            placeItems: 'center',
-            padding: 32,
-            position: 'relative',
-            zIndex: 1,
-          }}
-        >
-          <div className="glass-card" style={{ padding: '48px 64px', textAlign: 'center', maxWidth: 760 }}>
-            <Text size="xl" color="secondary" weight="semibold">
-              Pregunta {room.current_question_index + 1} de {questions.length || 24}
-            </Text>
-            <Heading level={1} justify="center" style={{ marginTop: 12, fontSize: '3rem' }}>
-              Sobre: {currentQuestion?.persona ?? '...'}
-            </Heading>
-            <div
-              className="tabular-nums"
-              style={{ fontSize: '6rem', fontWeight: 900, color: '#155D3B', marginTop: 20 }}
-            >
-              {Math.max(1, Math.ceil(remainingMs / 1000))}
-            </div>
-          </div>
-        </div>
+        <HostGetReady
+          question={currentQuestion}
+          questionIndex={room.current_question_index}
+          totalQuestions={questions.length || 24}
+          remainingMs={remainingMs}
+        />
       )}
 
       {(room.phase === 'QUESTION' || room.phase === 'PAUSED') && currentQuestion && (

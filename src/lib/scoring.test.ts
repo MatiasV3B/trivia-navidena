@@ -88,4 +88,43 @@ describe('QUESTIONS_BACKUP', () => {
       assert.ok(q.correcta >= 1 && q.correcta <= 4);
     }
   });
+
+  it('personaliza las 24 preguntas con el nombre o referencia del familiar', () => {
+    const expectedMarkers = [
+      'Emimi',
+      'Emimi',
+      'Catalina',
+      'Catalina',
+      'Abuela Olga',
+      'Abuela Olga',
+      'Geovanny',
+      'Geovanny',
+      'Mati',
+      'Mati',
+      'Tío Dani',
+      'Tío Dani',
+      'Tía Adri',
+      'Tía Adri',
+      'Giu',
+      'Giu',
+      'Noah',
+      'Noah',
+      'Juan',
+      'Juan',
+      'Sofi',
+      'Sofi',
+      'Wilson',
+      'Wilson',
+    ];
+    QUESTIONS_BACKUP.forEach((q, idx) => {
+      assert.ok(
+        q.pregunta.includes(expectedMarkers[idx]),
+        `La pregunta ${q.id} debería mencionar "${expectedMarkers[idx]}": ${q.pregunta}`
+      );
+      assert.ok(
+        !/\b(es su|fue su|son sus)\b/i.test(q.pregunta),
+        `La pregunta ${q.id} no debería usar redacción impersonal: ${q.pregunta}`
+      );
+    });
+  });
 });

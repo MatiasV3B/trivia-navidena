@@ -6,9 +6,11 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
+import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
 import {
   CHRISTMAS_AVATARS,
+  GET_READY_DURATION_MS,
   KAHOOT_OPTIONS,
   PLAYER_SESSION_KEY,
   PODIUM_PRIZES,
@@ -348,6 +350,10 @@ export function PlayerView() {
   // 3. Anticipación (GET_READY)
   if (room.phase === 'GET_READY') {
     const sec = Math.max(1, Math.ceil(remainingMs / 1000));
+    const progressValue = Math.min(
+      GET_READY_DURATION_MS,
+      Math.max(0, GET_READY_DURATION_MS - remainingMs)
+    );
     return (
       <div
         style={{
@@ -362,28 +368,53 @@ export function PlayerView() {
           zIndex: 1,
         }}
       >
-        <div className="glass-card" style={{ width: '100%', maxWidth: 420, padding: 28 }}>
-          <Text size="sm" color="secondary" weight="semibold" as="div">
-            Pregunta {room.current_question_index + 1} de {questions.length || 24}
-          </Text>
-          <Heading level={2} justify="center" style={{ marginTop: 8 }}>
-            Sobre: {currentQuestion?.persona ?? '...'}
-          </Heading>
-          <div
-            className="tabular-nums"
-            style={{
-              fontSize: '4.2rem',
-              fontWeight: 900,
-              color: '#155D3B',
-              marginTop: 16,
-            }}
-          >
-            {sec}
+        <motion.div
+          key={room.current_question_index}
+          initial={{ opacity: 0, y: 16, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: 'spring', bounce: 0.12, duration: 0.42 }}
+          className="glass-card"
+          style={{
+            width: '100%',
+            maxWidth: 460,
+            padding: '28px 22px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 14,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+            <Badge
+              label={`Pregunta ${room.current_question_index + 1} de ${questions.length || 24}`}
+              variant="neutral"
+            />
+            <Badge label={`✨ ${currentQuestion?.persona ?? '...'}`} variant="warning" />
           </div>
-          <Text size="sm" color="secondary" as="p" justify="center">
-            ¡Prepárate para responder!
-          </Text>
-        </div>
+
+          <Heading level={2} justify="center" className="display-title" style={{ marginTop: 4 }}>
+            {currentQuestion?.pregunta ?? 'Preparando pregunta...'}
+          </Heading>
+
+          <div style={{ width: '100%', maxWidth: 280, marginTop: 8 }}>
+            <ProgressBar
+              label="Tiempo para ver las opciones"
+              isLabelHidden
+              value={progressValue}
+              max={GET_READY_DURATION_MS}
+              variant="accent"
+            />
+            <div style={{ marginTop: 10 }}>
+              <Text size="sm" color="secondary" weight="semibold" as="div">
+                Opciones en{' '}
+                <span className="tabular-nums" style={{ color: '#155D3B', fontWeight: 900, fontSize: '1.05rem' }}>
+                  {sec}s
+                </span>
+                ...
+              </Text>
+            </div>
+          </div>
+        </motion.div>
       </div>
     );
   }
@@ -424,7 +455,7 @@ export function PlayerView() {
           </span>
         </div>
 
-        <div style={{ marginBottom: 10, flexShrink: 0 }}>
+        <div style={{ marginBottom: 8, flexShrink: 0 }}>
           <ProgressBar
             label="Tiempo restante"
             isLabelHidden
@@ -433,6 +464,23 @@ export function PlayerView() {
             variant={remainingMs <= 5000 ? 'error' : 'accent'}
           />
         </div>
+
+        {currentQuestion && room.phase === 'QUESTION' && !hasAnsweredCurrent && (
+          <div
+            className="glass-bar"
+            style={{
+              borderRadius: 14,
+              padding: '8px 12px',
+              marginBottom: 10,
+              flexShrink: 0,
+              textAlign: 'center',
+            }}
+          >
+            <Text size="sm" weight="bold" maxLines={2} as="div" justify="center">
+              {currentQuestion.pregunta}
+            </Text>
+          </div>
+        )}
 
         {room.phase === 'PAUSED' ? (
           <div
