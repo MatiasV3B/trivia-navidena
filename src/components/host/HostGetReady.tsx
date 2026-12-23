@@ -1,9 +1,11 @@
 import { motion } from 'motion/react';
+import { Sparkles } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Heading } from '@astryxdesign/core/Heading';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { Text } from '@astryxdesign/core/Text';
 import { GET_READY_DURATION_MS } from '../../lib/constants';
+import { getPersonPhoto } from '../../lib/personPhotos';
 import type { PublicQuestion } from '../../lib/types';
 
 interface HostGetReadyProps {
@@ -21,6 +23,7 @@ export function HostGetReady({
 }: HostGetReadyProps) {
   const sec = Math.max(1, Math.ceil(remainingMs / 1000));
   const progressValue = Math.min(GET_READY_DURATION_MS, Math.max(0, GET_READY_DURATION_MS - remainingMs));
+  const photo = getPersonPhoto(question?.persona);
 
   return (
     <div
@@ -35,9 +38,9 @@ export function HostGetReady({
     >
       <motion.div
         key={questionIndex}
-        initial={{ opacity: 0, y: 20, scale: 0.97 }}
+        initial={{ opacity: 0, y: 22, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', bounce: 0.12, duration: 0.45 }}
+        transition={{ type: 'spring', bounce: 0.14, duration: 0.46 }}
         className="glass-card"
         style={{
           padding: '48px 56px',
@@ -47,7 +50,7 @@ export function HostGetReady({
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: 24,
+          gap: 22,
         }}
       >
         <div
@@ -56,12 +59,34 @@ export function HostGetReady({
             alignItems: 'center',
             justifyContent: 'center',
             flexWrap: 'wrap',
-            gap: 12,
+            gap: 10,
           }}
         >
           <Badge label={`Pregunta ${questionIndex + 1} de ${totalQuestions}`} variant="neutral" />
-          <Badge label={`✨ ${question?.persona ?? 'Familia Vergara Castaño'}`} variant="warning" />
+          <Badge
+            label={question?.persona ?? 'Familia'}
+            variant="warning"
+            icon={<Sparkles size={13} />}
+          />
         </div>
+
+        {photo && (
+          <motion.img
+            src={photo}
+            alt={question?.persona ?? ''}
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', bounce: 0.22, duration: 0.45, delay: 0.08 }}
+            style={{
+              width: 132,
+              height: 132,
+              borderRadius: '50%',
+              objectFit: 'cover',
+              border: '4px solid #D4AF37',
+              boxShadow: '0 12px 28px -10px rgba(11, 46, 31, 0.35)',
+            }}
+          />
+        )}
 
         <Heading
           level={1}
@@ -75,7 +100,7 @@ export function HostGetReady({
           {question?.pregunta ?? 'Preparando pregunta...'}
         </Heading>
 
-        <div style={{ width: '100%', maxWidth: 460, marginTop: 8 }}>
+        <div style={{ width: '100%', maxWidth: 460, marginTop: 6 }}>
           <ProgressBar
             label="Tiempo para ver las opciones"
             isLabelHidden
@@ -89,7 +114,6 @@ export function HostGetReady({
               <span className="tabular-nums" style={{ color: '#155D3B', fontWeight: 900, fontSize: '1.35rem' }}>
                 {sec}s
               </span>
-              ...
             </Text>
           </div>
         </div>

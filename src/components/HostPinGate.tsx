@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
+import { motion } from 'motion/react';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
 import { Banner } from '@astryxdesign/core/Banner';
+import { ArrowLeft, TreePine } from 'lucide-react';
 import { verifyHostPin } from '../lib/supabase';
 
 interface HostPinGateProps {
@@ -42,12 +44,20 @@ export function HostPinGate({ onUnlocked }: HostPinGateProps) {
         zIndex: 1,
       }}
     >
-      <div className="glass-card" style={{ width: '100%', maxWidth: 420, padding: 28 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', bounce: 0.14, duration: 0.48 }}
+        className="glass-card"
+        style={{ width: '100%', maxWidth: 420, padding: 30 }}
+      >
         <Card variant="transparent" padding={0}>
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '2.4rem', marginBottom: 8 }}>🎄</div>
-              <Heading level={2} justify="center">
+            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <span className="icon-badge">
+                <TreePine size={28} strokeWidth={2.2} />
+              </span>
+              <Heading level={2} justify="center" className="display-title">
                 Modo TV / Presentador
               </Heading>
               <Text color="secondary" size="sm" as="p" justify="center">
@@ -80,17 +90,22 @@ export function HostPinGate({ onUnlocked }: HostPinGateProps) {
             <a
               href="/"
               style={{
-                textAlign: 'center',
-                color: '#52635A',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                color: '#4C6055',
                 fontSize: '0.88rem',
+                fontWeight: 500,
                 textDecoration: 'none',
               }}
             >
-              ← Volver a vista de Jugador
+              <ArrowLeft size={15} />
+              Volver a vista de Jugador
             </a>
           </form>
         </Card>
-      </div>
+      </motion.div>
     </div>
   );
 }

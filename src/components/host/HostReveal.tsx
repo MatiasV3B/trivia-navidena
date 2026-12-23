@@ -1,8 +1,9 @@
+import { motion } from 'motion/react';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { Badge } from '@astryxdesign/core/Badge';
-import { ArrowRight, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, CheckCircle2, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { KAHOOT_OPTIONS } from '../../lib/constants';
 import type { PublicQuestion, TriviaPlayer } from '../../lib/types';
 import { KahootShape } from '../KahootShape';
@@ -40,7 +41,7 @@ export function HostReveal({
     <div
       style={{
         minHeight: '100dvh',
-        padding: '24px 36px',
+        padding: '24px 36px 36px',
         maxWidth: 1360,
         margin: '0 auto',
         display: 'flex',
@@ -59,10 +60,11 @@ export function HostReveal({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <Badge label={`Pregunta ${questionIndex + 1} de ${totalQuestions}`} variant="neutral" />
           <Heading level={3} maxLines={1}>
             {question.pregunta}
@@ -106,7 +108,13 @@ export function HostReveal({
         }}
       >
         {/* Votes & Correct Answer */}
-        <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', bounce: 0.12, duration: 0.4 }}
+          className="glass-card"
+          style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}
+        >
           <Heading level={2}>Respuesta Correcta y Votos</Heading>
           {KAHOOT_OPTIONS.map((opt, idx) => {
             const isCorrect = opt.index === correctOption;
@@ -118,9 +126,9 @@ export function HostReveal({
                 style={{
                   padding: '14px 16px',
                   borderRadius: 16,
-                  background: isCorrect ? 'rgba(21, 93, 59, 0.14)' : 'rgba(255, 255, 255, 0.7)',
-                  border: isCorrect ? '3px solid #D4AF37' : '1px solid rgba(23, 35, 28, 0.08)',
-                  opacity: isCorrect ? 1 : 0.7,
+                  background: isCorrect ? 'rgba(21, 93, 59, 0.14)' : 'rgba(255, 255, 255, 0.72)',
+                  border: isCorrect ? '2.5px solid #D4AF37' : '1px solid rgba(23, 35, 28, 0.08)',
+                  opacity: isCorrect ? 1 : 0.72,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
@@ -129,8 +137,9 @@ export function HostReveal({
                       <KahootShape shape={opt.shape} size={22} />
                     </span>
                     <Text weight={isCorrect ? 'bold' : 'medium'} size="lg">
-                      {question.opciones[idx]} {isCorrect ? '✅' : ''}
+                      {question.opciones[idx]}
                     </Text>
+                    {isCorrect && <CheckCircle2 size={20} color="#155D3B" />}
                   </div>
                   <span className="tabular-nums" style={{ fontWeight: 800 }}>
                     {votes} {votes === 1 ? 'voto' : 'votos'}
@@ -145,26 +154,36 @@ export function HostReveal({
                     overflow: 'hidden',
                   }}
                 >
-                  <div
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${pct}%` }}
+                    transition={{ type: 'spring', bounce: 0, duration: 0.55 }}
                     style={{
                       height: '100%',
-                      width: `${pct}%`,
                       background: opt.color,
                       borderRadius: 999,
-                      transition: 'width 400ms ease-out',
                     }}
                   />
                 </div>
               </div>
             );
           })}
-        </div>
+        </motion.div>
 
         {/* Live Leaderboard */}
-        <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Heading level={2}>Tabla de Posiciones 🏆</Heading>
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', bounce: 0.12, duration: 0.4, delay: 0.08 }}
+          className="glass-card"
+          style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Trophy size={22} color="#C99700" />
+            <Heading level={2}>Tabla de Posiciones</Heading>
+          </div>
           <Leaderboard players={sortedPlayers} maxRows={8} />
-        </div>
+        </motion.div>
       </div>
     </div>
   );

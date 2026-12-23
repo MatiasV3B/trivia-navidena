@@ -1,7 +1,9 @@
 import { motion } from 'motion/react';
+import { Award, Medal, Trophy } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Text } from '@astryxdesign/core/Text';
 import type { TriviaPlayer } from '../lib/types';
+import { PlayerAvatarIcon } from './PlayerAvatarIcon';
 
 interface LeaderboardProps {
   players: TriviaPlayer[];
@@ -9,7 +11,22 @@ interface LeaderboardProps {
   highlightPlayerId?: string;
 }
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+function RankIndicator({ index }: { index: number }) {
+  if (index === 0) {
+    return <Trophy size={20} color="#C99700" strokeWidth={2.4} />;
+  }
+  if (index === 1) {
+    return <Medal size={20} color="#7A8691" strokeWidth={2.4} />;
+  }
+  if (index === 2) {
+    return <Award size={20} color="#B46E2E" strokeWidth={2.4} />;
+  }
+  return (
+    <span className="tabular-nums" style={{ fontWeight: 800, fontSize: '0.98rem', color: '#4C6055' }}>
+      {index + 1}.
+    </span>
+  );
+}
 
 export function Leaderboard({ players, maxRows = 8, highlightPlayerId }: LeaderboardProps) {
   const visible = players.slice(0, maxRows);
@@ -22,36 +39,37 @@ export function Leaderboard({ players, maxRows = 8, highlightPlayerId }: Leaderb
           <motion.div
             key={player.id}
             layout
-            transition={{ type: 'spring', bounce: 0, duration: 0.38 }}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ type: 'spring', bounce: 0, duration: 0.36, delay: Math.min(idx * 0.04, 0.3) }}
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 12,
-              padding: '12px 16px',
+              padding: '10px 14px',
               borderRadius: 16,
               background: isHighlighted
                 ? 'rgba(21, 93, 59, 0.14)'
-                : 'rgba(255, 255, 255, 0.85)',
+                : 'rgba(255, 255, 255, 0.88)',
               border: isHighlighted
                 ? '2px solid #155D3B'
                 : '1px solid rgba(23, 35, 28, 0.08)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
               <span
-                className="tabular-nums"
                 style={{
-                  width: 30,
-                  textAlign: 'center',
-                  fontWeight: 800,
-                  fontSize: idx < 3 ? '1.35rem' : '1rem',
-                  color: '#52635A',
+                  width: 28,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
                 }}
               >
-                {idx < 3 ? MEDALS[idx] : `${idx + 1}.`}
+                <RankIndicator index={idx} />
               </span>
-              <span style={{ fontSize: '1.5rem' }}>{player.avatar}</span>
+              <PlayerAvatarIcon avatar={player.avatar} size={34} />
               <Text weight="semibold" size="lg" maxLines={1}>
                 {player.name}
               </Text>
@@ -66,9 +84,9 @@ export function Leaderboard({ players, maxRows = 8, highlightPlayerId }: Leaderb
                 className="tabular-nums"
                 style={{
                   fontWeight: 800,
-                  fontSize: '1.15rem',
+                  fontSize: '1.08rem',
                   color: '#155D3B',
-                  minWidth: 74,
+                  minWidth: 78,
                   textAlign: 'right',
                 }}
               >

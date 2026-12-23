@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Button } from '@astryxdesign/core/Button';
-import { Heading } from '@astryxdesign/core/Heading';
-import { Text } from '@astryxdesign/core/Text';
-import { TextInput } from '@astryxdesign/core/TextInput';
-import { ProgressBar } from '@astryxdesign/core/ProgressBar';
-import { StatusDot } from '@astryxdesign/core/StatusDot';
+import {
+  Award,
+  CheckCircle2,
+  ChevronRight,
+  Crown,
+  Gift,
+  Medal,
+  PauseCircle,
+  Sparkles,
+  TreePine,
+  XCircle,
+} from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { StatusDot } from '@astryxdesign/core/StatusDot';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import {
-  CHRISTMAS_AVATARS,
   GET_READY_DURATION_MS,
   KAHOOT_OPTIONS,
   PLAYER_SESSION_KEY,
@@ -17,10 +28,12 @@ import {
   QUESTION_DURATION_MS,
   SUGGESTED_NAMES,
 } from '../lib/constants';
+import { getPersonPhoto } from '../lib/personPhotos';
 import { computeRemainingMs, formatSeconds, sortLeaderboard } from '../lib/scoring';
 import { joinPlayer, sendHeartbeat, submitAnswer } from '../lib/supabase';
 import { useTriviaRealtime } from '../lib/useTriviaRealtime';
 import { KahootShape } from '../components/KahootShape';
+import { AVATAR_DEFS, PlayerAvatarIcon } from '../components/PlayerAvatarIcon';
 
 interface StoredSession {
   id: string;
@@ -44,7 +57,7 @@ export function PlayerView() {
   const { room, players, questions, serverOffsetMs, loading, error } = useTriviaRealtime();
   const [session, setSession] = useState<StoredSession | null>(() => readStoredSession());
   const [nameInput, setNameInput] = useState(() => readStoredSession()?.name ?? '');
-  const [avatarInput, setAvatarInput] = useState(() => readStoredSession()?.avatar ?? '🎅');
+  const [avatarInput, setAvatarInput] = useState(() => readStoredSession()?.avatar ?? 'tree');
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
 
@@ -94,14 +107,6 @@ export function PlayerView() {
     }
   }, [room?.current_question_index, answeredQuestionIdx, room]);
 
-  // Si el Host expulsó al jugador, permitir volver a unirse
-  useEffect(() => {
-    if (!loading && session && players.length >= 0 && room?.phase === 'LOBBY') {
-      // Si no está en la lista después de cargar, puede haber sido expulsado o reiniciado
-      // No borramos automáticamente en el primer render, solo si el usuario pulsa salir
-    }
-  }, [loading, session, players, room?.phase]);
-
   const handleJoin = async () => {
     const clean = nameInput.trim();
     if (!clean) {
@@ -147,34 +152,61 @@ export function PlayerView() {
 
   if (loading && !room) {
     return (
-      <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 24 }}>
-        <Text size="lg" color="secondary">
-          Conectando con la Trivia Navideña... 🎄
-        </Text>
+      <div
+        style={{
+          minHeight: '100dvh',
+          display: 'grid',
+          placeItems: 'center',
+          padding: 24,
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
+        <span className="loading-on-dark" style={{ fontSize: '1.1rem', fontWeight: 700 }}>
+          Conectando con la Trivia Navideña...
+        </span>
       </div>
     );
   }
 
-  // 1. Pantalla de entrada (si no tiene sesión o fue expulsado)
+  // 1. Pantalla de entrada (mobile-first, íconos limpios y animación spring)
   if (!session || !currentPlayer) {
     return (
       <div
+        className="mobile-shell"
         style={{
           minHeight: '100dvh',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          padding: '16px',
-          maxWidth: 480,
+          padding: '44px 16px 28px',
+          maxWidth: 460,
           margin: '0 auto',
           position: 'relative',
           zIndex: 1,
         }}
       >
-        <div className="glass-card" style={{ padding: '24px 20px' }}>
-          <div style={{ textAlign: 'center', marginBottom: 16 }}>
-            <div style={{ fontSize: '2.2rem', marginBottom: 4 }}>🎄</div>
-            <Heading level={2} justify="center" className="display-title">
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: 'spring', bounce: 0.14, duration: 0.48 }}
+          className="glass-card"
+          style={{ padding: '24px 20px' }}
+        >
+          <div
+            style={{
+              textAlign: 'center',
+              marginBottom: 18,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            <span className="icon-badge">
+              <TreePine size={26} strokeWidth={2.2} />
+            </span>
+            <Heading level={2} justify="center" className="display-title" style={{ marginTop: 4 }}>
               TRIVIA NAVIDEÑA
             </Heading>
             <Text size="sm" color="secondary" as="p" justify="center">
@@ -193,7 +225,7 @@ export function PlayerView() {
             </div>
           )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
             <TextInput
               label="Tu nombre"
               placeholder="Ej. Matías"
@@ -206,7 +238,7 @@ export function PlayerView() {
 
             <div>
               <Text size="xsm" color="secondary" weight="semibold" as="div">
-                Nombres rápidos:
+                Nombres rápidos
               </Text>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 8 }}>
                 {SUGGESTED_NAMES.map((n) => {
@@ -228,7 +260,7 @@ export function PlayerView() {
 
             <div>
               <Text size="xsm" color="secondary" weight="semibold" as="div">
-                Elige tu avatar:
+                Elige tu insignia
               </Text>
               <div
                 style={{
@@ -238,23 +270,31 @@ export function PlayerView() {
                   marginTop: 8,
                 }}
               >
-                {CHRISTMAS_AVATARS.map((emo) => {
-                  const active = avatarInput === emo;
+                {AVATAR_DEFS.map((def) => {
+                  const active = avatarInput === def.id;
+                  const Icon = def.Icon;
                   return (
                     <button
-                      key={emo}
+                      key={def.id}
                       type="button"
-                      onClick={() => setAvatarInput(emo)}
+                      aria-label={def.label}
+                      onClick={() => setAvatarInput(def.id)}
                       style={{
-                        fontSize: '1.55rem',
-                        padding: '8px 0',
+                        aspectRatio: '1 / 1',
                         borderRadius: 14,
-                        border: active ? '2px solid #155D3B' : '1px solid rgba(23,35,28,0.1)',
-                        background: active ? 'rgba(21, 93, 59, 0.14)' : 'rgba(255,255,255,0.8)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: active ? '2px solid #D4AF37' : '1px solid rgba(23,35,28,0.1)',
+                        background: active ? def.bg : 'rgba(255,255,255,0.9)',
+                        color: active ? def.fg : def.bg,
+                        boxShadow: active ? '0 6px 14px -6px rgba(11, 46, 31, 0.5)' : 'none',
+                        transform: active ? 'scale(1.06)' : 'scale(1)',
+                        transition: 'transform 120ms ease, background-color 120ms ease',
                         cursor: 'pointer',
                       }}
                     >
-                      {emo}
+                      <Icon size={20} strokeWidth={2.2} />
                     </button>
                   );
                 })}
@@ -270,27 +310,32 @@ export function PlayerView() {
               width="100%"
             />
 
-            <div style={{ textAlign: 'center', marginTop: 4 }}>
+            <div style={{ textAlign: 'center', marginTop: 2 }}>
               <a
                 href="/host"
                 style={{
-                  color: '#52635A',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  color: '#4C6055',
                   fontSize: '0.84rem',
                   textDecoration: 'none',
                   fontWeight: 500,
                 }}
               >
-                Modo TV / Presentador →
+                Modo TV / Presentador
+                <ChevronRight size={14} />
               </a>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   const remainingMs = room ? computeRemainingMs(room, nowMs + serverOffsetMs) : 0;
   const currentQuestion = room ? questions[room.current_question_index] : undefined;
+  const photo = getPersonPhoto(currentQuestion?.persona);
   const hasAnsweredCurrent =
     room !== null && answeredQuestionIdx === room.current_question_index;
 
@@ -310,14 +355,23 @@ export function PlayerView() {
         }}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', bounce: 0.15, duration: 0.4 }}
+          initial={{ opacity: 0, scale: 0.94, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: 'spring', bounce: 0.16, duration: 0.44 }}
           className="glass-card"
-          style={{ width: '100%', maxWidth: 420, padding: 28, textAlign: 'center' }}
+          style={{
+            width: '100%',
+            maxWidth: 420,
+            padding: '32px 24px',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+          }}
         >
-          <div style={{ fontSize: '4rem', marginBottom: 8 }}>{currentPlayer.avatar}</div>
-          <Heading level={2} justify="center">
+          <PlayerAvatarIcon avatar={currentPlayer.avatar} size={76} />
+          <Heading level={2} justify="center" style={{ marginTop: 6 }}>
             ¡Ya estás dentro!
           </Heading>
           <Text size="xl" weight="bold" as="p" justify="center" color="accent">
@@ -328,18 +382,18 @@ export function PlayerView() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,
-              marginTop: 14,
-              padding: '6px 14px',
+              marginTop: 8,
+              padding: '7px 14px',
               borderRadius: 999,
               background: 'rgba(21, 93, 59, 0.08)',
             }}
           >
             <StatusDot variant="success" label="Conectado" isPulsing />
             <Text size="sm" color="secondary">
-              Esperando que comience en la TV ({players.length} listos)
+              Esperando en la TV ({players.length} listos)
             </Text>
           </div>
-          <div style={{ marginTop: 22 }}>
+          <div style={{ marginTop: 14 }}>
             <Button variant="ghost" size="sm" label="Cambiar nombre" onClick={handleLeave} />
           </div>
         </motion.div>
@@ -370,13 +424,13 @@ export function PlayerView() {
       >
         <motion.div
           key={room.current_question_index}
-          initial={{ opacity: 0, y: 16, scale: 0.97 }}
+          initial={{ opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: 'spring', bounce: 0.12, duration: 0.42 }}
+          transition={{ type: 'spring', bounce: 0.14, duration: 0.44 }}
           className="glass-card"
           style={{
             width: '100%',
-            maxWidth: 460,
+            maxWidth: 440,
             padding: '28px 22px',
             display: 'flex',
             flexDirection: 'column',
@@ -389,14 +443,33 @@ export function PlayerView() {
               label={`Pregunta ${room.current_question_index + 1} de ${questions.length || 24}`}
               variant="neutral"
             />
-            <Badge label={`✨ ${currentQuestion?.persona ?? '...'}`} variant="warning" />
+            <Badge
+              label={currentQuestion?.persona ?? '...'}
+              variant="warning"
+              icon={<Sparkles size={13} />}
+            />
           </div>
 
-          <Heading level={2} justify="center" className="display-title" style={{ marginTop: 4 }}>
+          {photo && (
+            <img
+              src={photo}
+              alt={currentQuestion?.persona ?? ''}
+              style={{
+                width: 96,
+                height: 96,
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '3px solid #D4AF37',
+                boxShadow: '0 8px 18px -8px rgba(0, 0, 0, 0.3)',
+              }}
+            />
+          )}
+
+          <Heading level={2} justify="center" className="display-title" style={{ marginTop: 2 }}>
             {currentQuestion?.pregunta ?? 'Preparando pregunta...'}
           </Heading>
 
-          <div style={{ width: '100%', maxWidth: 280, marginTop: 8 }}>
+          <div style={{ width: '100%', maxWidth: 280, marginTop: 6 }}>
             <ProgressBar
               label="Tiempo para ver las opciones"
               isLabelHidden
@@ -410,7 +483,6 @@ export function PlayerView() {
                 <span className="tabular-nums" style={{ color: '#155D3B', fontWeight: 900, fontSize: '1.05rem' }}>
                   {sec}s
                 </span>
-                ...
               </Text>
             </div>
           </div>
@@ -423,12 +495,13 @@ export function PlayerView() {
   if (room.phase === 'QUESTION' || room.phase === 'PAUSED') {
     return (
       <div
+        className="mobile-shell"
         style={{
           height: '100dvh',
           display: 'flex',
           flexDirection: 'column',
-          padding: '12px 14px 16px',
-          maxWidth: 540,
+          padding: '42px 14px 18px',
+          maxWidth: 520,
           margin: '0 auto',
           position: 'relative',
           zIndex: 1,
@@ -439,18 +512,28 @@ export function PlayerView() {
           className="glass-bar"
           style={{
             borderRadius: 16,
-            padding: '10px 14px',
+            padding: '8px 12px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 10,
+            marginBottom: 8,
             flexShrink: 0,
           }}
         >
-          <Text size="sm" weight="bold">
-            {currentPlayer.avatar} {currentPlayer.name}
-          </Text>
-          <span className="tabular-nums" style={{ fontWeight: 800, color: '#155D3B' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+            <PlayerAvatarIcon avatar={currentPlayer.avatar} size={28} />
+            <Text size="sm" weight="bold" maxLines={1}>
+              {currentPlayer.name}
+            </Text>
+          </div>
+          <span
+            className="tabular-nums"
+            style={{
+              fontWeight: 800,
+              fontSize: '0.98rem',
+              color: remainingMs <= 5000 ? '#E21B3C' : '#155D3B',
+            }}
+          >
             {formatSeconds(remainingMs)}s
           </span>
         </div>
@@ -470,7 +553,7 @@ export function PlayerView() {
             className="glass-bar"
             style={{
               borderRadius: 14,
-              padding: '8px 12px',
+              padding: '9px 12px',
               marginBottom: 10,
               flexShrink: 0,
               textAlign: 'center',
@@ -491,11 +574,12 @@ export function PlayerView() {
               flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'center',
+              gap: 10,
               padding: 24,
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: '3rem', marginBottom: 8 }}>⏸️</div>
+            <PauseCircle size={48} color="#155D3B" />
             <Heading level={3} justify="center">
               Juego en pausa
             </Heading>
@@ -505,8 +589,9 @@ export function PlayerView() {
           </div>
         ) : hasAnsweredCurrent ? (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: 'spring', bounce: 0.16, duration: 0.36 }}
             className="glass-card"
             style={{
               flex: 1,
@@ -514,11 +599,12 @@ export function PlayerView() {
               flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'center',
+              gap: 10,
               padding: 24,
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: '3.2rem', marginBottom: 10 }}>✅</div>
+            <CheckCircle2 size={52} color="#155D3B" strokeWidth={2.2} />
             <Heading level={3} justify="center">
               ¡Respuesta enviada!
             </Heading>
@@ -548,8 +634,8 @@ export function PlayerView() {
                     void handleAnswer(opt.index);
                   }}
                 >
-                  <KahootShape shape={opt.shape} size={28} />
-                  <span style={{ fontSize: '1.05rem', lineHeight: 1.2 }}>{optionText}</span>
+                  <KahootShape shape={opt.shape} size={26} />
+                  <span style={{ fontSize: '1.02rem', lineHeight: 1.22 }}>{optionText}</span>
                 </button>
               );
             })}
@@ -562,7 +648,9 @@ export function PlayerView() {
   // 5. Feedback instantáneo (REVEAL)
   if (room.phase === 'REVEAL') {
     const isCorrect = currentPlayer.last_round_correct === true;
-    const bg = isCorrect ? '#155D3B' : '#C81634';
+    const bg = isCorrect
+      ? 'linear-gradient(180deg, #0E452B 0%, #155D3B 100%)'
+      : 'linear-gradient(180deg, #9E1B32 0%, #C81634 100%)';
 
     return (
       <div
@@ -583,27 +671,40 @@ export function PlayerView() {
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
-          style={{ maxWidth: 420, width: '100%' }}
+          transition={{ type: 'spring', bounce: 0.22, duration: 0.4 }}
+          style={{
+            maxWidth: 420,
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+          }}
         >
-          <div style={{ fontSize: '4.2rem', marginBottom: 8 }}>{isCorrect ? '🎉' : '😅'}</div>
-          <h1 style={{ fontSize: '2.2rem', fontWeight: 900, margin: '0 0 8px' }}>
+          {isCorrect ? (
+            <CheckCircle2 size={64} color="#FFD166" strokeWidth={2.2} />
+          ) : (
+            <XCircle size={64} color="#FFE4E8" strokeWidth={2.2} />
+          )}
+          <h1 style={{ fontSize: '2.25rem', fontWeight: 900, margin: '2px 0 0', letterSpacing: '-0.025em' }}>
             {isCorrect ? '¡Correcto!' : '¡Casi!'}
           </h1>
-          <p className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 800, margin: '0 0 18px' }}>
+          <p className="tabular-nums" style={{ fontSize: '1.6rem', fontWeight: 800, margin: '0 0 12px', color: '#FFD166' }}>
             {isCorrect ? `+${currentPlayer.last_round_points} pts` : '+0 pts'}
           </p>
 
           <div
             style={{
+              width: '100%',
               background: 'rgba(255, 255, 255, 0.16)',
-              borderRadius: 20,
-              padding: '16px 20px',
+              borderRadius: 22,
+              padding: '18px 22px',
               backdropFilter: 'blur(12px)',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
             }}
           >
-            <div style={{ fontSize: '0.95rem', opacity: 0.9 }}>Tu puntaje total</div>
-            <div className="tabular-nums" style={{ fontSize: '2rem', fontWeight: 900 }}>
+            <div style={{ fontSize: '0.92rem', opacity: 0.9 }}>Tu puntaje total</div>
+            <div className="tabular-nums" style={{ fontSize: '2.1rem', fontWeight: 900 }}>
               {currentPlayer.score.toLocaleString('es-CO')} pts
             </div>
             <div style={{ fontSize: '0.95rem', marginTop: 4, opacity: 0.92 }}>
@@ -611,8 +712,8 @@ export function PlayerView() {
             </div>
           </div>
 
-          <p style={{ marginTop: 22, fontSize: '0.92rem', opacity: 0.85 }}>
-            Mira la TV para ver la tabla de posiciones...
+          <p style={{ marginTop: 16, fontSize: '0.92rem', opacity: 0.85 }}>
+            Mira la TV para ver la tabla de posiciones.
           </p>
         </motion.div>
       </div>
@@ -620,14 +721,15 @@ export function PlayerView() {
   }
 
   // 6. Podio final (PODIUM)
+  const PrizeIcon = myRank === 1 ? Crown : myRank === 2 ? Gift : myRank === 3 ? Award : Medal;
   const prizeNote =
     myRank === 1
-      ? `${PODIUM_PRIZES.first.medal} ${PODIUM_PRIZES.first.title}: ${PODIUM_PRIZES.first.prize}`
+      ? `${PODIUM_PRIZES.first.title}: ${PODIUM_PRIZES.first.prize}`
       : myRank === 2
-        ? `${PODIUM_PRIZES.second.medal} ${PODIUM_PRIZES.second.title}: ${PODIUM_PRIZES.second.prize}`
+        ? `${PODIUM_PRIZES.second.title}: ${PODIUM_PRIZES.second.prize}`
         : myRank === 3
-          ? `${PODIUM_PRIZES.third.medal} ${PODIUM_PRIZES.third.title}`
-          : '¡Gracias por jugar en familia esta Navidad! 🎄';
+          ? `${PODIUM_PRIZES.third.title}: ${PODIUM_PRIZES.third.prize}`
+          : '¡Gracias por jugar en familia esta Navidad!';
 
   return (
     <div
@@ -643,14 +745,28 @@ export function PlayerView() {
         zIndex: 1,
       }}
     >
-      <div className="glass-card" style={{ width: '100%', maxWidth: 440, padding: 28 }}>
-        <div style={{ fontSize: '3.5rem', marginBottom: 8 }}>{currentPlayer.avatar}</div>
-        <Heading level={2} justify="center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: 'spring', bounce: 0.2, duration: 0.45 }}
+        className="glass-card"
+        style={{
+          width: '100%',
+          maxWidth: 440,
+          padding: 28,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 10,
+        }}
+      >
+        <PlayerAvatarIcon avatar={currentPlayer.avatar} size={72} />
+        <Heading level={2} justify="center" style={{ marginTop: 4 }}>
           ¡Feliz Navidad, {currentPlayer.name}!
         </Heading>
         <div
           className="tabular-nums"
-          style={{ fontSize: '2.6rem', fontWeight: 900, color: '#155D3B', margin: '12px 0 4px' }}
+          style={{ fontSize: '2.5rem', fontWeight: 900, color: '#155D3B', marginTop: 4 }}
         >
           Puesto #{myRank}
         </div>
@@ -659,18 +775,23 @@ export function PlayerView() {
         </Text>
         <div
           style={{
-            marginTop: 18,
+            marginTop: 12,
             padding: 16,
             borderRadius: 16,
             background: 'rgba(212, 175, 55, 0.14)',
             border: '1px solid rgba(212, 175, 55, 0.4)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 8,
           }}
         >
+          <PrizeIcon size={24} color="#B88918" />
           <Text size="sm" weight="semibold" as="p" justify="center">
             {prizeNote}
           </Text>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

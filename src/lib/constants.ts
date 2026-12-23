@@ -6,7 +6,7 @@ export const PLAYER_SESSION_KEY = 'trivia_navidena_player_v1';
 export const HOST_PIN_STORAGE_KEY = 'trivia_navidena_host_pin_v1';
 
 export const SUGGESTED_NAMES = [
-  'Emimi',
+  'Emi',
   'Papá',
   'Mamá',
   'Tío Dani',
@@ -21,18 +21,18 @@ export const SUGGESTED_NAMES = [
 ] as const;
 
 export const CHRISTMAS_AVATARS = [
-  '🎅',
-  '🤶',
-  '🦌',
-  '⛄',
-  '🎄',
-  '🎁',
-  '⭐',
-  '🧝',
-  '🍪',
-  '🔔',
-  '🧣',
-  '🐧',
+  'tree',
+  'star',
+  'gift',
+  'snowflake',
+  'bell',
+  'sparkles',
+  'crown',
+  'candy',
+  'heart',
+  'flame',
+  'music',
+  'compass',
 ] as const;
 
 export const KAHOOT_OPTIONS: readonly KahootOptionMeta[] = [
@@ -68,20 +68,17 @@ export const KAHOOT_OPTIONS: readonly KahootOptionMeta[] = [
 
 export const PODIUM_PRIZES = {
   first: {
-    medal: '🥇',
     place: '1.er Lugar',
     title: 'El Sabio Supremo de la Navidad',
     prize: 'Caja de Ferrero Rocher + corona de ganador absoluto de la familia.',
   },
   second: {
-    medal: '🥈',
     place: '2.º Lugar',
     title: 'Duende Astuto',
     prize:
       'Reparte todos los regalos de la familia y, cuando ya se hayan entregado todos, elige cuál se abre primero y cuál no (el orden en que se van abriendo).',
   },
   third: {
-    medal: '🥉',
     place: '3.er Lugar',
     title: 'Estrella del Pesebre',
     prize: 'Mención de honor en el podio oficial de la TV.',
@@ -91,29 +88,29 @@ export const PODIUM_PRIZES = {
 export const QUESTIONS_BACKUP: readonly QuestionWithAnswer[] = [
   {
     id: 1,
-    persona: 'Emimi (Hermana)',
-    pregunta: '¿Cuál es el hobby de Emimi?',
+    persona: 'Emi',
+    pregunta: '¿Cuál es el hobby de Emi?',
     opciones: ['Gimnasia', 'Fútbol', 'Básquet', 'Cocinar'],
     correcta: 4,
   },
   {
     id: 2,
-    persona: 'Emimi (Hermana)',
-    pregunta: '¿Cuál es el sueño o futuro trabajo de Emimi?',
+    persona: 'Emi',
+    pregunta: '¿Cuál es el sueño o futuro trabajo de Emi?',
     opciones: ['Bióloga marina', 'Artista profesional', 'Malabarista', 'Astrónoma'],
     correcta: 1,
   },
   {
     id: 3,
-    persona: 'Catalina (Mamá)',
-    pregunta: '¿Cuál es el lugar favorito de Colombia de Catalina (Mamá)?',
+    persona: 'Catalina',
+    pregunta: '¿Cuál es el lugar favorito de Colombia de Catalina?',
     opciones: ['Medellín', 'Cartagena', 'San Andrés', 'Providencia'],
     correcta: 4,
   },
   {
     id: 4,
-    persona: 'Catalina (Mamá)',
-    pregunta: '¿Cuál es el santo favorito de Catalina (Mamá)?',
+    persona: 'Catalina',
+    pregunta: '¿Cuál es el santo favorito de Catalina?',
     opciones: ['San Francisco de Asís', 'San Antonio de Padua', 'San Matías', 'Sancocho'],
     correcta: 1,
   },
@@ -121,7 +118,7 @@ export const QUESTIONS_BACKUP: readonly QuestionWithAnswer[] = [
     id: 5,
     persona: 'Abuela Olga',
     pregunta: '¿Cuál es la película favorita de la Abuela Olga?',
-    opciones: ['Coco (Disney)', 'Encanto', 'El Rey León', 'Moana'],
+    opciones: ['Coco', 'Encanto', 'El Rey León', 'Moana'],
     correcta: 1,
   },
   {
@@ -138,21 +135,21 @@ export const QUESTIONS_BACKUP: readonly QuestionWithAnswer[] = [
   },
   {
     id: 7,
-    persona: 'Geovanny (Papá)',
-    pregunta: '¿Cuál fue el primer país al que viajó Geovanny (Papá) cuando vivía en Londres?',
+    persona: 'Geovanny',
+    pregunta: '¿Cuál fue el primer país al que viajó Geovanny cuando vivía en Londres?',
     opciones: ['Francia', 'España', 'Alemania', 'Bélgica'],
     correcta: 4,
   },
   {
     id: 8,
-    persona: 'Geovanny (Papá)',
-    pregunta: '¿A qué enfermedad le compusieron una canción Geovanny (Papá) y su mamá?',
+    persona: 'Geovanny',
+    pregunta: '¿A qué enfermedad le compusieron una canción Geovanny y su mamá?',
     opciones: ['La gripa', 'La amigdalitis', 'La diabetes', 'La conjuntivitis'],
     correcta: 2,
   },
   {
     id: 9,
-    persona: 'Matías (Yo)',
+    persona: 'Matías',
     pregunta: '¿Qué hizo Mati en su primer "Build Day" (competencia de crear algo rápido)?',
     opciones: [
       'Construyó un asistente/proyecto llamado Autono y ganó 1er lugar',
@@ -164,7 +161,7 @@ export const QUESTIONS_BACKUP: readonly QuestionWithAnswer[] = [
   },
   {
     id: 10,
-    persona: 'Matías (Yo)',
+    persona: 'Matías',
     pregunta: '¿En qué país estaba el primer cliente que le compró un producto a Mati?',
     opciones: ['India', 'Japón', 'Estados Unidos', 'Brasil'],
     correcta: 1,

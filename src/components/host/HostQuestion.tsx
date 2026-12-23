@@ -1,9 +1,11 @@
+import { motion } from 'motion/react';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Pause, Play, RotateCcw, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, RotateCcw, SkipForward, Sparkles, Users, Volume2, VolumeX } from 'lucide-react';
 import { KAHOOT_OPTIONS } from '../../lib/constants';
+import { getPersonPhoto } from '../../lib/personPhotos';
 import type { GamePhase, PublicQuestion } from '../../lib/types';
 import { KahootShape } from '../KahootShape';
 
@@ -40,18 +42,19 @@ export function HostQuestion({
 }: HostQuestionProps) {
   const remainingSec = Math.ceil(remainingMs / 1000);
   const isUrgent = phase === 'QUESTION' && remainingSec <= 5;
+  const photo = getPersonPhoto(question.persona);
 
   return (
     <div
       style={{
         minHeight: '100dvh',
-        padding: '24px 36px',
+        padding: '24px 36px 36px',
         maxWidth: 1360,
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        gap: 24,
+        gap: 22,
         position: 'relative',
         zIndex: 1,
       }}
@@ -65,12 +68,13 @@ export function HostQuestion({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Badge label={`Pregunta ${questionIndex + 1} de ${totalQuestions}`} variant="neutral" />
-          <Badge label={`Sobre: ${question.persona}`} variant="warning" />
+          <Badge label={question.persona} variant="warning" icon={<Sparkles size={13} />} />
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -117,21 +121,41 @@ export function HostQuestion({
       </div>
 
       {/* Question + Timer */}
-      <div
+      <motion.div
+        key={`qcard-${questionIndex}`}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', bounce: 0.1, duration: 0.38 }}
         className="glass-card"
         style={{
-          padding: '36px 40px',
+          padding: '32px 38px',
           display: 'grid',
-          gridTemplateColumns: '1fr auto',
+          gridTemplateColumns: photo ? 'auto 1fr auto' : '1fr auto',
           alignItems: 'center',
-          gap: 32,
+          gap: 28,
         }}
       >
+        {photo && (
+          <img
+            src={photo}
+            alt={question.persona}
+            style={{
+              width: 96,
+              height: 96,
+              borderRadius: '50%',
+              objectFit: 'cover',
+              border: '3px solid #D4AF37',
+              boxShadow: '0 8px 20px -8px rgba(0, 0, 0, 0.25)',
+            }}
+          />
+        )}
+
         <div>
-          <Heading level={1} className="display-title" style={{ fontSize: 'clamp(1.9rem, 3.2vw, 2.9rem)' }}>
+          <Heading level={1} className="display-title" style={{ fontSize: 'clamp(1.85rem, 3.1vw, 2.85rem)' }}>
             {question.pregunta}
           </Heading>
-          <div style={{ marginTop: 14 }}>
+          <div style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8, color: '#4C6055' }}>
+            <Users size={18} />
             <Text size="lg" color="secondary" weight="semibold">
               Respuestas recibidas:{' '}
               <span className="tabular-nums" style={{ color: '#155D3B', fontWeight: 800 }}>
@@ -144,21 +168,21 @@ export function HostQuestion({
         <div
           className="tabular-nums"
           style={{
-            width: 120,
-            height: 120,
+            width: 112,
+            height: 112,
             borderRadius: '50%',
             display: 'grid',
             placeItems: 'center',
-            fontSize: '2.8rem',
+            fontSize: '2.65rem',
             fontWeight: 900,
             color: isUrgent ? '#E21B3C' : '#155D3B',
             background: isUrgent ? 'rgba(226, 27, 60, 0.12)' : 'rgba(21, 93, 59, 0.1)',
             border: `4px solid ${isUrgent ? '#E21B3C' : '#155D3B'}`,
           }}
         >
-          {phase === 'PAUSED' ? '⏸' : remainingSec}
+          {phase === 'PAUSED' ? <Pause size={38} /> : remainingSec}
         </div>
-      </div>
+      </motion.div>
 
       {/* 4 Options */}
       <div
@@ -167,12 +191,15 @@ export function HostQuestion({
           gridTemplateColumns: '1fr 1fr',
           gap: 18,
           flex: 1,
-          minHeight: 240,
+          minHeight: 230,
         }}
       >
         {KAHOOT_OPTIONS.map((opt, idx) => (
-          <div
+          <motion.div
             key={opt.index}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', bounce: 0.14, duration: 0.4, delay: idx * 0.05 }}
             className="kahoot-btn"
             style={{
               backgroundColor: opt.color,
@@ -184,7 +211,7 @@ export function HostQuestion({
             <span style={{ fontSize: 'clamp(1.2rem, 2vw, 1.65rem)', lineHeight: 1.2 }}>
               {question.opciones[idx]}
             </span>
-          </div>
+          </motion.div>
         ))}
       </div>
     </div>

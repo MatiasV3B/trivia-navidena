@@ -82,17 +82,24 @@ describe('computeRemainingMs', () => {
 describe('QUESTIONS_BACKUP', () => {
   it('contiene exactamente 24 preguntas válidas y Millonarios en la 24', () => {
     assert.equal(QUESTIONS_BACKUP.length, 24);
+    assert.equal(QUESTIONS_BACKUP[4].opciones[0], 'Coco');
     assert.equal(QUESTIONS_BACKUP[23].opciones[0], 'Millonarios');
     for (const q of QUESTIONS_BACKUP) {
       assert.equal(q.opciones.length, 4);
       assert.ok(q.correcta >= 1 && q.correcta <= 4);
+      for (const opt of q.opciones) {
+        assert.ok(
+          !/disney/i.test(opt),
+          `La pregunta ${q.id} no debería contener "Disney": ${opt}`
+        );
+      }
     }
   });
 
   it('personaliza las 24 preguntas con el nombre o referencia del familiar', () => {
     const expectedMarkers = [
-      'Emimi',
-      'Emimi',
+      'Emi',
+      'Emi',
       'Catalina',
       'Catalina',
       'Abuela Olga',
