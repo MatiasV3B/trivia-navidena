@@ -179,7 +179,7 @@ export function PlayerView() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          padding: '44px 16px 28px',
+          padding: '54px 16px 88px',
           maxWidth: 460,
           margin: '0 auto',
           position: 'relative',
@@ -281,14 +281,14 @@ export function PlayerView() {
                       onClick={() => setAvatarInput(def.id)}
                       style={{
                         aspectRatio: '1 / 1',
-                        borderRadius: 14,
+                        borderRadius: '50%',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        border: active ? '2px solid #D4AF37' : '1px solid rgba(23,35,28,0.1)',
-                        background: active ? def.bg : 'rgba(255,255,255,0.9)',
-                        color: active ? def.fg : def.bg,
-                        boxShadow: active ? '0 6px 14px -6px rgba(11, 46, 31, 0.5)' : 'none',
+                        border: active ? '2px solid #FFD166' : '1px solid rgba(255,255,255,0.2)',
+                        background: active ? def.bg : 'rgba(255,255,255,0.1)',
+                        color: '#FFFFFF',
+                        boxShadow: active ? '0 0 0 2px rgba(255, 209, 102, 0.3)' : 'none',
                         transform: active ? 'scale(1.06)' : 'scale(1)',
                         transition: 'transform 120ms ease, background-color 120ms ease',
                         cursor: 'pointer',
@@ -317,7 +317,7 @@ export function PlayerView() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 4,
-                  color: '#4C6055',
+                  color: 'rgba(255, 255, 255, 0.82)',
                   fontSize: '0.84rem',
                   textDecoration: 'none',
                   fontWeight: 500,
@@ -480,7 +480,7 @@ export function PlayerView() {
             <div style={{ marginTop: 10 }}>
               <Text size="sm" color="secondary" weight="semibold" as="div">
                 Opciones en{' '}
-                <span className="tabular-nums" style={{ color: '#155D3B', fontWeight: 900, fontSize: '1.05rem' }}>
+                <span className="tabular-nums" style={{ color: '#FFD166', fontWeight: 900, fontSize: '1.05rem' }}>
                   {sec}s
                 </span>
               </Text>
@@ -531,7 +531,7 @@ export function PlayerView() {
             style={{
               fontWeight: 800,
               fontSize: '0.98rem',
-              color: remainingMs <= 5000 ? '#E21B3C' : '#155D3B',
+              color: remainingMs <= 5000 ? '#FF5C77' : '#FFD166',
             }}
           >
             {formatSeconds(remainingMs)}s
@@ -579,7 +579,7 @@ export function PlayerView() {
               textAlign: 'center',
             }}
           >
-            <PauseCircle size={48} color="#155D3B" />
+            <PauseCircle size={48} color="#FFD166" />
             <Heading level={3} justify="center">
               Juego en pausa
             </Heading>
@@ -604,7 +604,7 @@ export function PlayerView() {
               textAlign: 'center',
             }}
           >
-            <CheckCircle2 size={52} color="#155D3B" strokeWidth={2.2} />
+            <CheckCircle2 size={52} color="#FFD166" strokeWidth={2.2} />
             <Heading level={3} justify="center">
               ¡Respuesta enviada!
             </Heading>
@@ -766,7 +766,7 @@ export function PlayerView() {
         </Heading>
         <div
           className="tabular-nums"
-          style={{ fontSize: '2.5rem', fontWeight: 900, color: '#155D3B', marginTop: 4 }}
+          style={{ fontSize: '2.5rem', fontWeight: 900, color: '#FFD166', marginTop: 4 }}
         >
           Puesto #{myRank}
         </div>

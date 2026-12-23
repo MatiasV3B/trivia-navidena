@@ -48,7 +48,7 @@ export function HostQuestion({
     <div
       style={{
         minHeight: '100dvh',
-        padding: '24px 36px 36px',
+        padding: '58px 36px 96px',
         maxWidth: 1360,
         margin: '0 auto',
         display: 'flex',
@@ -154,11 +154,11 @@ export function HostQuestion({
           <Heading level={1} className="display-title" style={{ fontSize: 'clamp(1.85rem, 3.1vw, 2.85rem)' }}>
             {question.pregunta}
           </Heading>
-          <div style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8, color: '#4C6055' }}>
+          <div style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8, color: 'rgba(255, 255, 255, 0.78)' }}>
             <Users size={18} />
             <Text size="lg" color="secondary" weight="semibold">
               Respuestas recibidas:{' '}
-              <span className="tabular-nums" style={{ color: '#155D3B', fontWeight: 800 }}>
+              <span className="tabular-nums" style={{ color: '#FFD166', fontWeight: 800 }}>
                 {answeredCount} de {totalPlayers}
               </span>
             </Text>
@@ -175,9 +175,9 @@ export function HostQuestion({
             placeItems: 'center',
             fontSize: '2.65rem',
             fontWeight: 900,
-            color: isUrgent ? '#E21B3C' : '#155D3B',
-            background: isUrgent ? 'rgba(226, 27, 60, 0.12)' : 'rgba(21, 93, 59, 0.1)',
-            border: `4px solid ${isUrgent ? '#E21B3C' : '#155D3B'}`,
+            color: isUrgent ? '#FF5C77' : '#FFD166',
+            background: isUrgent ? 'rgba(226, 27, 60, 0.24)' : 'rgba(255, 209, 102, 0.14)',
+            border: `4px solid ${isUrgent ? '#FF5C77' : '#FFD166'}`,
           }}
         >
           {phase === 'PAUSED' ? <Pause size={38} /> : remainingSec}

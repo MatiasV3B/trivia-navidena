@@ -25,7 +25,7 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
     <div
       style={{
         minHeight: '100dvh',
-        padding: '28px 36px 40px',
+        padding: '58px 36px 96px',
         maxWidth: 1280,
         margin: '0 auto',
         display: 'flex',
@@ -118,11 +118,11 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
               <Heading level={2} justify="center">
                 {second?.name ?? '—'}
               </Heading>
-              <div className="tabular-nums" style={{ fontWeight: 800, color: '#155D3B', fontSize: '1.25rem' }}>
+              <div className="tabular-nums" style={{ fontWeight: 800, color: '#FFD166', fontSize: '1.25rem' }}>
                 {second ? `${second.score.toLocaleString('es-CO')} pts` : ''}
               </div>
             </div>
-            <div style={{ marginTop: 14, padding: 12, borderRadius: 14, background: 'rgba(21,93,59,0.08)' }}>
+            <div style={{ marginTop: 14, padding: 12, borderRadius: 14, background: 'rgba(255, 255, 255, 0.08)' }}>
               <Text weight="bold" size="sm" as="div" justify="center">
                 {PODIUM_PRIZES.second.title}
               </Text>
@@ -155,11 +155,11 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
               <Heading level={1} justify="center">
                 {first?.name ?? '—'}
               </Heading>
-              <div className="tabular-nums" style={{ fontWeight: 900, color: '#155D3B', fontSize: '1.5rem' }}>
+              <div className="tabular-nums" style={{ fontWeight: 900, color: '#FFD166', fontSize: '1.5rem' }}>
                 {first ? `${first.score.toLocaleString('es-CO')} pts` : ''}
               </div>
             </div>
-            <div style={{ marginTop: 16, padding: 14, borderRadius: 16, background: 'rgba(212, 175, 55, 0.16)' }}>
+            <div style={{ marginTop: 16, padding: 14, borderRadius: 16, background: 'rgba(255, 209, 102, 0.16)', border: '1px solid rgba(255, 209, 102, 0.35)' }}>
               <Text weight="bold" size="base" as="div" justify="center">
                 {PODIUM_PRIZES.first.title}
               </Text>
@@ -191,11 +191,11 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
               <Heading level={2} justify="center">
                 {third?.name ?? '—'}
               </Heading>
-              <div className="tabular-nums" style={{ fontWeight: 800, color: '#155D3B', fontSize: '1.2rem' }}>
+              <div className="tabular-nums" style={{ fontWeight: 800, color: '#FFD166', fontSize: '1.2rem' }}>
                 {third ? `${third.score.toLocaleString('es-CO')} pts` : ''}
               </div>
             </div>
-            <div style={{ marginTop: 14, padding: 12, borderRadius: 14, background: 'rgba(23,35,28,0.05)' }}>
+            <div style={{ marginTop: 14, padding: 12, borderRadius: 14, background: 'rgba(255, 255, 255, 0.08)' }}>
               <Text weight="bold" size="sm" as="div" justify="center">
                 {PODIUM_PRIZES.third.title}
               </Text>

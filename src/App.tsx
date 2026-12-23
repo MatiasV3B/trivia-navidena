@@ -10,7 +10,7 @@ export function App() {
   const isHost = path === '/host' || path.startsWith('/host/');
 
   return (
-    <Theme theme={christmasEditorialTheme} mode="light">
+    <Theme theme={christmasEditorialTheme} mode="dark">
       <MotionConfig reducedMotion="user">
         <Snowfall />
         {isHost ? <HostView /> : <PlayerView />}

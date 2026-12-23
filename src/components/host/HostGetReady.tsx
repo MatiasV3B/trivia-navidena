@@ -111,7 +111,7 @@ export function HostGetReady({
           <div style={{ marginTop: 12 }}>
             <Text size="lg" color="secondary" weight="semibold">
               Opciones en{' '}
-              <span className="tabular-nums" style={{ color: '#155D3B', fontWeight: 900, fontSize: '1.35rem' }}>
+              <span className="tabular-nums" style={{ color: '#FFD166', fontWeight: 900, fontSize: '1.35rem' }}>
                 {sec}s
               </span>
             </Text>

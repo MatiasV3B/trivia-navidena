@@ -13,16 +13,16 @@ interface LeaderboardProps {
 
 function RankIndicator({ index }: { index: number }) {
   if (index === 0) {
-    return <Trophy size={20} color="#C99700" strokeWidth={2.4} />;
+    return <Trophy size={20} color="#FFD166" strokeWidth={2.4} />;
   }
   if (index === 1) {
-    return <Medal size={20} color="#7A8691" strokeWidth={2.4} />;
+    return <Medal size={20} color="#E2E8F0" strokeWidth={2.4} />;
   }
   if (index === 2) {
-    return <Award size={20} color="#B46E2E" strokeWidth={2.4} />;
+    return <Award size={20} color="#E6A15C" strokeWidth={2.4} />;
   }
   return (
-    <span className="tabular-nums" style={{ fontWeight: 800, fontSize: '0.98rem', color: '#4C6055' }}>
+    <span className="tabular-nums" style={{ fontWeight: 800, fontSize: '0.98rem', color: 'rgba(255, 255, 255, 0.72)' }}>
       {index + 1}.
     </span>
   );
@@ -50,11 +50,11 @@ export function Leaderboard({ players, maxRows = 8, highlightPlayerId }: Leaderb
               padding: '10px 14px',
               borderRadius: 16,
               background: isHighlighted
-                ? 'rgba(21, 93, 59, 0.14)'
-                : 'rgba(255, 255, 255, 0.88)',
+                ? 'rgba(31, 138, 91, 0.36)'
+                : 'rgba(255, 255, 255, 0.09)',
               border: isHighlighted
-                ? '2px solid #155D3B'
-                : '1px solid rgba(23, 35, 28, 0.08)',
+                ? '2px solid #FFD166'
+                : '1px solid rgba(255, 255, 255, 0.16)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -85,7 +85,7 @@ export function Leaderboard({ players, maxRows = 8, highlightPlayerId }: Leaderb
                 style={{
                   fontWeight: 800,
                   fontSize: '1.08rem',
-                  color: '#155D3B',
+                  color: '#FFD166',
                   minWidth: 78,
                   textAlign: 'right',
                 }}

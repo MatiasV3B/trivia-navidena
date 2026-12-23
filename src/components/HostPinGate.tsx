@@ -94,7 +94,7 @@ export function HostPinGate({ onUnlocked }: HostPinGateProps) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 6,
-                color: '#4C6055',
+                color: 'rgba(255, 255, 255, 0.82)',
                 fontSize: '0.88rem',
                 fontWeight: 500,
                 textDecoration: 'none',

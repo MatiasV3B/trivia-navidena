@@ -41,7 +41,7 @@ export function HostReveal({
     <div
       style={{
         minHeight: '100dvh',
-        padding: '24px 36px 36px',
+        padding: '58px 36px 96px',
         maxWidth: 1360,
         margin: '0 auto',
         display: 'flex',
@@ -126,9 +126,9 @@ export function HostReveal({
                 style={{
                   padding: '14px 16px',
                   borderRadius: 16,
-                  background: isCorrect ? 'rgba(21, 93, 59, 0.14)' : 'rgba(255, 255, 255, 0.72)',
-                  border: isCorrect ? '2.5px solid #D4AF37' : '1px solid rgba(23, 35, 28, 0.08)',
-                  opacity: isCorrect ? 1 : 0.72,
+                  background: isCorrect ? 'rgba(31, 138, 91, 0.36)' : 'rgba(255, 255, 255, 0.08)',
+                  border: isCorrect ? '2.5px solid #FFD166' : '1px solid rgba(255, 255, 255, 0.14)',
+                  opacity: isCorrect ? 1 : 0.78,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
@@ -139,9 +139,9 @@ export function HostReveal({
                     <Text weight={isCorrect ? 'bold' : 'medium'} size="lg">
                       {question.opciones[idx]}
                     </Text>
-                    {isCorrect && <CheckCircle2 size={20} color="#155D3B" />}
+                    {isCorrect && <CheckCircle2 size={20} color="#FFD166" />}
                   </div>
-                  <span className="tabular-nums" style={{ fontWeight: 800 }}>
+                  <span className="tabular-nums" style={{ fontWeight: 800, color: '#FFFFFF' }}>
                     {votes} {votes === 1 ? 'voto' : 'votos'}
                   </span>
                 </div>
@@ -150,7 +150,7 @@ export function HostReveal({
                     marginTop: 8,
                     height: 8,
                     borderRadius: 999,
-                    background: 'rgba(23, 35, 28, 0.08)',
+                    background: 'rgba(255, 255, 255, 0.14)',
                     overflow: 'hidden',
                   }}
                 >

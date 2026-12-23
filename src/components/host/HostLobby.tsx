@@ -12,7 +12,6 @@ import {
   SkipForward,
   TreePine,
   Users,
-  Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
@@ -57,12 +56,12 @@ export function HostLobby({
     <div
       style={{
         minHeight: '100dvh',
-        padding: '28px 36px 40px',
-        maxWidth: 1320,
+        padding: '62px 36px 140px',
+        maxWidth: 1280,
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
-        gap: 24,
+        gap: 22,
         position: 'relative',
         zIndex: 1,
       }}
@@ -131,10 +130,9 @@ export function HostLobby({
         className="host-lobby-grid"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(300px, 360px) 1fr',
+          gridTemplateColumns: 'minmax(300px, 350px) 1fr',
           gap: 24,
-          alignItems: 'stretch',
-          flex: 1,
+          alignItems: 'start',
         }}
       >
         {/* QR Panel (solo link automático) */}
@@ -144,16 +142,16 @@ export function HostLobby({
           transition={{ type: 'spring', bounce: 0.14, duration: 0.55, delay: 0.12 }}
           className="glass-card"
           style={{
-            padding: 26,
+            padding: 24,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 18,
+            gap: 16,
             textAlign: 'center',
           }}
         >
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#155D3B', fontWeight: 700 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: '#FFD166', fontWeight: 700 }}>
             <QrCode size={18} />
             <span>Escanea para entrar</span>
           </div>
@@ -161,10 +159,10 @@ export function HostLobby({
           <div
             style={{
               background: '#ffffff',
-              padding: 12,
-              borderRadius: 22,
-              border: '1px solid rgba(212, 175, 55, 0.4)',
-              boxShadow: '0 14px 30px -12px rgba(11, 46, 31, 0.25)',
+              padding: 10,
+              borderRadius: 20,
+              border: '1px solid rgba(255, 209, 102, 0.45)',
+              boxShadow: '0 14px 30px -12px rgba(0, 0, 0, 0.45)',
             }}
           >
             <canvas ref={canvasRef} />
@@ -179,12 +177,12 @@ export function HostLobby({
                 marginTop: 6,
                 padding: '10px 14px',
                 borderRadius: 14,
-                background: 'rgba(21, 93, 59, 0.08)',
-                border: '1px solid rgba(21, 93, 59, 0.14)',
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
                 fontWeight: 700,
                 fontSize: '0.9rem',
                 wordBreak: 'break-all',
-                color: '#155D3B',
+                color: '#FFD166',
               }}
             >
               {joinUrl}
@@ -199,11 +197,11 @@ export function HostLobby({
           transition={{ type: 'spring', bounce: 0.14, duration: 0.55, delay: 0.2 }}
           className="glass-card"
           style={{
-            padding: 26,
-            minHeight: 400,
+            padding: 24,
+            minHeight: 320,
             display: 'flex',
             flexDirection: 'column',
-            gap: 20,
+            gap: 18,
           }}
         >
           <div
@@ -216,22 +214,15 @@ export function HostLobby({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Users size={22} color="#155D3B" />
+              <Users size={22} color="#FFD166" />
               <Heading level={2}>
                 Jugadores en Sala ({players.length})
               </Heading>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Badge
-                label={players.length === 0 ? 'Esperando...' : 'Listos para jugar'}
-                variant={players.length > 0 ? 'success' : 'neutral'}
-              />
-              {!muted ? (
-                <Volume2 size={16} color="#155D3B" aria-hidden="true" />
-              ) : (
-                <VolumeX size={16} color="#88968E" aria-hidden="true" />
-              )}
-            </div>
+            <Badge
+              label={players.length === 0 ? 'Esperando...' : 'Listos para jugar'}
+              variant={players.length > 0 ? 'success' : 'neutral'}
+            />
           </div>
 
           {players.length === 0 ? (
@@ -243,11 +234,11 @@ export function HostLobby({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 12,
-                padding: '48px 20px',
+                padding: '44px 20px',
                 textAlign: 'center',
                 borderRadius: 18,
-                border: '1.5px dashed rgba(21, 93, 59, 0.2)',
-                background: 'rgba(21, 93, 59, 0.03)',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
               }}
             >
               <span className="icon-badge icon-badge-soft">
@@ -282,9 +273,9 @@ export function HostLobby({
                     gap: 8,
                     padding: '10px 12px',
                     borderRadius: 16,
-                    background: 'rgba(255, 255, 255, 0.94)',
-                    border: '1px solid rgba(21, 93, 59, 0.12)',
-                    boxShadow: '0 4px 12px -6px rgba(0, 0, 0, 0.12)',
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    border: '1px solid rgba(255, 255, 255, 0.18)',
+                    boxShadow: '0 4px 12px -6px rgba(0, 0, 0, 0.3)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -301,7 +292,7 @@ export function HostLobby({
                     style={{
                       border: 'none',
                       background: 'transparent',
-                      color: '#88968E',
+                      color: 'rgba(255, 255, 255, 0.68)',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
