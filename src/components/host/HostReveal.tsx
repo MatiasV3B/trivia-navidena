@@ -1,0 +1,171 @@
+import { Button } from '@astryxdesign/core/Button';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { Badge } from '@astryxdesign/core/Badge';
+import { ArrowRight, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { KAHOOT_OPTIONS } from '../../lib/constants';
+import type { PublicQuestion, TriviaPlayer } from '../../lib/types';
+import { KahootShape } from '../KahootShape';
+import { Leaderboard } from '../Leaderboard';
+
+interface HostRevealProps {
+  question: PublicQuestion;
+  questionIndex: number;
+  totalQuestions: number;
+  correctOption: number;
+  voteCounts: [number, number, number, number];
+  sortedPlayers: TriviaPlayer[];
+  muted: boolean;
+  onToggleMute: () => void;
+  onNext: () => void;
+  onRequestReset: () => void;
+}
+
+export function HostReveal({
+  question,
+  questionIndex,
+  totalQuestions,
+  correctOption,
+  voteCounts,
+  sortedPlayers,
+  muted,
+  onToggleMute,
+  onNext,
+  onRequestReset,
+}: HostRevealProps) {
+  const isLast = questionIndex + 1 >= totalQuestions;
+  const maxVotes = Math.max(1, ...voteCounts);
+
+  return (
+    <div
+      style={{
+        minHeight: '100dvh',
+        padding: '24px 36px',
+        maxWidth: 1360,
+        margin: '0 auto',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 20,
+        position: 'relative',
+        zIndex: 1,
+      }}
+    >
+      {/* Top Bar */}
+      <div
+        className="glass-bar"
+        style={{
+          borderRadius: 20,
+          padding: '12px 20px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Badge label={`Pregunta ${questionIndex + 1} de ${totalQuestions}`} variant="neutral" />
+          <Heading level={3} maxLines={1}>
+            {question.pregunta}
+          </Heading>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Button
+            variant="ghost"
+            size="sm"
+            isIconOnly
+            label={muted ? 'Activar sonido' : 'Silenciar'}
+            icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            onClick={onToggleMute}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<RotateCcw size={16} />}
+            label="Reiniciar"
+            onClick={onRequestReset}
+          />
+          <Button
+            variant="primary"
+            size="lg"
+            icon={isLast ? <Trophy size={18} /> : <ArrowRight size={18} />}
+            label={isLast ? 'Ver Podio Final' : 'Siguiente Pregunta'}
+            onClick={onNext}
+          />
+        </div>
+      </div>
+
+      {/* Content */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 24,
+          alignItems: 'start',
+          flex: 1,
+        }}
+      >
+        {/* Votes & Correct Answer */}
+        <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <Heading level={2}>Respuesta Correcta y Votos</Heading>
+          {KAHOOT_OPTIONS.map((opt, idx) => {
+            const isCorrect = opt.index === correctOption;
+            const votes = voteCounts[idx] ?? 0;
+            const pct = Math.round((votes / maxVotes) * 100);
+            return (
+              <div
+                key={opt.index}
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: 16,
+                  background: isCorrect ? 'rgba(21, 93, 59, 0.14)' : 'rgba(255, 255, 255, 0.7)',
+                  border: isCorrect ? '3px solid #D4AF37' : '1px solid rgba(23, 35, 28, 0.08)',
+                  opacity: isCorrect ? 1 : 0.7,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ color: opt.color, display: 'inline-flex' }}>
+                      <KahootShape shape={opt.shape} size={22} />
+                    </span>
+                    <Text weight={isCorrect ? 'bold' : 'medium'} size="lg">
+                      {question.opciones[idx]} {isCorrect ? '✅' : ''}
+                    </Text>
+                  </div>
+                  <span className="tabular-nums" style={{ fontWeight: 800 }}>
+                    {votes} {votes === 1 ? 'voto' : 'votos'}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    marginTop: 8,
+                    height: 8,
+                    borderRadius: 999,
+                    background: 'rgba(23, 35, 28, 0.08)',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      height: '100%',
+                      width: `${pct}%`,
+                      background: opt.color,
+                      borderRadius: 999,
+                      transition: 'width 400ms ease-out',
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Live Leaderboard */}
+        <div className="glass-card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <Heading level={2}>Tabla de Posiciones 🏆</Heading>
+          <Leaderboard players={sortedPlayers} maxRows={8} />
+        </div>
+      </div>
+    </div>
+  );
+}
