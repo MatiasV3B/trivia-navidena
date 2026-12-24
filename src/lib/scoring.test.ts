@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateKahootPoints, computeRemainingMs, sortLeaderboard } from './scoring.ts';
 import { QUESTIONS_BACKUP } from './constants.ts';
+import { getPersonPhoto } from './personPhotos.ts';
 import type { TriviaPlayer, TriviaRoom } from './types.ts';
 
 describe('calculateKahootPoints', () => {
@@ -31,7 +32,7 @@ describe('sortLeaderboard', () => {
     id: 'id',
     room_id: 'NAVIDAD',
     name: 'Jugador',
-    avatar: '🎅',
+    avatar: 'tree',
     score: 0,
     total_correct_ms: 0,
     correct_count: 0,
@@ -79,8 +80,8 @@ describe('computeRemainingMs', () => {
   });
 });
 
-describe('QUESTIONS_BACKUP', () => {
-  it('contiene exactamente 24 preguntas válidas y Millonarios en la 24', () => {
+describe('QUESTIONS_BACKUP & PERSON_PHOTOS', () => {
+  it('contiene exactamente 24 preguntas válidas, Coco sin Disney y Millonarios en la 24', () => {
     assert.equal(QUESTIONS_BACKUP.length, 24);
     assert.equal(QUESTIONS_BACKUP[4].opciones[0], 'Coco');
     assert.equal(QUESTIONS_BACKUP[23].opciones[0], 'Millonarios');
@@ -88,10 +89,7 @@ describe('QUESTIONS_BACKUP', () => {
       assert.equal(q.opciones.length, 4);
       assert.ok(q.correcta >= 1 && q.correcta <= 4);
       for (const opt of q.opciones) {
-        assert.ok(
-          !/disney/i.test(opt),
-          `La pregunta ${q.id} no debería contener "Disney": ${opt}`
-        );
+        assert.ok(!/disney/i.test(opt), `La pregunta ${q.id} no debería contener "Disney": ${opt}`);
       }
     }
   });
@@ -133,5 +131,25 @@ describe('QUESTIONS_BACKUP', () => {
         `La pregunta ${q.id} no debería usar redacción impersonal: ${q.pregunta}`
       );
     });
+  });
+
+  it('resuelve las 11 fotos familiares y deja pendiente a Emi', () => {
+    const withPhoto = [
+      'Abuela Olga',
+      'Catalina',
+      'Geovanny',
+      'Giu',
+      'Juan',
+      'Matías',
+      'Noah',
+      'Sofi',
+      'Tía Adri',
+      'Tío Dani',
+      'Wilson',
+    ];
+    for (const name of withPhoto) {
+      assert.ok(getPersonPhoto(name)?.startsWith('/images/people/'), `Falta foto para ${name}`);
+    }
+    assert.equal(getPersonPhoto('Emi'), null);
   });
 });

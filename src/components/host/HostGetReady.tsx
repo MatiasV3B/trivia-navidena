@@ -71,21 +71,32 @@ export function HostGetReady({
         </div>
 
         {photo && (
-          <motion.img
-            src={photo}
-            alt={question?.persona ?? ''}
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', bounce: 0.22, duration: 0.45, delay: 0.08 }}
+          <motion.div
+            initial={{ scale: 0.45, opacity: 0, rotate: -6 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 14, delay: 0.06 }}
+            className="gold-glow"
             style={{
-              width: 132,
-              height: 132,
+              width: 176,
+              height: 176,
               borderRadius: '50%',
-              objectFit: 'cover',
-              border: '4px solid #D4AF37',
-              boxShadow: '0 12px 28px -10px rgba(11, 46, 31, 0.35)',
+              padding: 4,
+              background: 'linear-gradient(145deg, #FFD166, #D4AF37)',
             }}
-          />
+          >
+            <img
+              src={photo}
+              alt={question?.persona ?? ''}
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                objectPosition: 'center 22%',
+                display: 'block',
+              }}
+            />
+          </motion.div>
         )}
 
         <Heading
