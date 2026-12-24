@@ -76,7 +76,8 @@ function AnimatedPineTree({
   });
 
   return (
-    <g transform={`translate(${x}, ${y}) scale(${scale})`} className="tree-sway">
+    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
+      <g className="tree-sway">
       {/* Tronco aterriza primero */}
       <motion.rect
         x="-8"
@@ -148,6 +149,7 @@ function AnimatedPineTree({
           />
         </motion.g>
       )}
+      </g>
     </g>
   );
 }
