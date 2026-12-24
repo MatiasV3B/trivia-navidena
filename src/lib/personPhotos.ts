@@ -8,7 +8,7 @@ export const PERSON_PHOTOS: Record<string, string> = {
   Geovanny: '/images/people/gio.jpeg',
   Giu: '/images/people/giu.jpeg',
   Juan: '/images/people/juan.jpeg',
-  Matías: '/images/people/mati.jpeg',
+  Matías: '/images/people/mati.jpeg?v=2',
   Noah: '/images/people/noah.jpeg',
   Sofi: '/images/people/sofi.jpeg',
   'Tía Adri': '/images/people/tia-adri.jpeg',
