@@ -133,10 +133,11 @@ describe('QUESTIONS_BACKUP & PERSON_PHOTOS', () => {
     });
   });
 
-  it('resuelve las 11 fotos familiares y deja pendiente a Emi', () => {
+  it('resuelve las 12 fotos familiares incluida Emi', () => {
     const withPhoto = [
       'Abuela Olga',
       'Catalina',
+      'Emi',
       'Geovanny',
       'Giu',
       'Juan',
@@ -150,6 +151,5 @@ describe('QUESTIONS_BACKUP & PERSON_PHOTOS', () => {
     for (const name of withPhoto) {
       assert.ok(getPersonPhoto(name)?.startsWith('/images/people/'), `Falta foto para ${name}`);
     }
-    assert.equal(getPersonPhoto('Emi'), null);
   });
 });

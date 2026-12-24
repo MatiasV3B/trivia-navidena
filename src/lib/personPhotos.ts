@@ -5,6 +5,7 @@
 export const PERSON_PHOTOS: Record<string, string> = {
   'Abuela Olga': '/images/people/olga.jpeg',
   Catalina: '/images/people/cata.jpeg',
+  Emi: '/images/people/emi.jpeg',
   Geovanny: '/images/people/gio.jpeg',
   Giu: '/images/people/giu.jpeg',
   Juan: '/images/people/juan.jpeg',
