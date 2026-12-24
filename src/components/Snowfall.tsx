@@ -1,412 +1,518 @@
-import { motion } from 'motion/react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
 
-interface Flake {
-  id: number;
-  left: string;
-  delay: string;
-  duration: string;
-  size: string;
-  opacity: number;
-  glyph: '❄' | '•';
-  sway: string;
+function createSoftCircleTexture(innerColor: string, outerColor: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, innerColor);
+  grad.addColorStop(0.45, outerColor);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
 }
 
-const FLAKES: Flake[] = Array.from({ length: 48 }, (_, i) => {
-  const isStar = i % 4 === 0;
-  const glyph: Flake['glyph'] = isStar ? '❄' : '•';
-  const sizeNum = isStar ? 10 + (i % 3) * 4 : 6 + (i % 4) * 3;
-  return {
-    id: i,
-    left: `${(i * 2.08 + ((i % 3) * 1.1)) % 98}%`,
-    delay: `-${(i * 0.75) % 14}s`,
-    duration: `${7.8 + (i % 7) * 1.9}s`,
-    size: `${sizeNum}px`,
-    opacity: 0.42 + (i % 5) * 0.12,
-    glyph,
-    sway: `${(i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 9)}px`,
-  };
-});
+function createChristmasTree3D(scale = 1): {
+  group: THREE.Group;
+  star: THREE.Mesh;
+  ornaments: THREE.Mesh[];
+} {
+  const group = new THREE.Group();
+  const ornaments: THREE.Mesh[] = [];
 
-const SKY_STARS = Array.from({ length: 22 }, (_, i) => ({
-  x: ((i * 67 + 25) % 1400) + 20,
-  y: ((i * 43 + 18) % 210) + 32,
-  r: 1.2 + (i % 3) * 0.7,
-  delay: `${(i * 0.42) % 3.2}s`,
-}));
+  // Tronco
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.25, 0.85, 10),
+    new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
+  );
+  trunk.position.y = 0.42;
+  group.add(trunk);
 
-const BULBS = Array.from({ length: 17 }, (_, i) => {
-  const t = i / 16;
-  const x = t * 1440;
-  const localT = (t * 2) % 1;
-  const y = 14 + Math.sin(localT * Math.PI) * 28;
-  const colors = ['#FFD166', '#E21B3C', '#38D39F', '#FFF8E7'];
-  const color = colors[i % colors.length];
-  return { x, y, color, delay: `${(i * 0.32) % 2.4}s`, enterDelay: 0.08 + i * 0.035 };
-});
+  // 4 niveles de ramas cónicas con nieve
+  const tiers = [
+    { r: 1.35, h: 1.35, y: 1.35, color: 0x0e4f31 },
+    { r: 1.08, h: 1.25, y: 2.1, color: 0x146640 },
+    { r: 0.82, h: 1.1, y: 2.75, color: 0x19784c },
+    { r: 0.54, h: 0.9, y: 3.32, color: 0x1e8a58 },
+  ];
 
-function AnimatedPineTree({
-  x,
-  y,
-  scale = 1,
-  tone = '#0E452B',
-  snowTone = '#F5F2EB',
-  decorated = true,
-  star = true,
-  baseDelay = 0,
-}: {
-  x: number;
-  y: number;
-  scale?: number;
-  tone?: string;
-  snowTone?: string;
-  decorated?: boolean;
-  star?: boolean;
-  baseDelay?: number;
-}) {
-  const springPiece = (delay: number) => ({
-    initial: { y: -210, opacity: 0, scale: 0.75 },
-    animate: { y: 0, opacity: 1, scale: 1 },
-    transition: {
-      type: 'spring' as const,
-      stiffness: 205,
-      damping: 10,
-      delay: baseDelay + delay,
-    },
+  const ornamentColors = [0xe21b3c, 0xffd166, 0xffffff, 0x38bdf8];
+  const snowMat = new THREE.MeshStandardMaterial({ color: 0xf4f8f6, roughness: 0.7 });
+
+  tiers.forEach((t, tierIdx) => {
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(t.r, t.h, 14),
+      new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.75 })
+    );
+    cone.position.y = t.y;
+    group.add(cone);
+
+    // Borde sutil de nieve en la punta superior de cada nivel
+    const snowCap = new THREE.Mesh(
+      new THREE.ConeGeometry(t.r * 0.42, t.h * 0.36, 12),
+      snowMat
+    );
+    snowCap.position.y = t.y + t.h * 0.33;
+    group.add(snowCap);
+
+    // Esferas metálicas brillantes alrededor del nivel
+    const count = 6 - tierIdx;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2 + tierIdx * 0.6;
+      const radius = t.r * 0.78;
+      const c = ornamentColors[(i + tierIdx) % ornamentColors.length];
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 12, 12),
+        new THREE.MeshStandardMaterial({
+          color: c,
+          emissive: c,
+          emissiveIntensity: 0.45,
+          metalness: 0.65,
+          roughness: 0.2,
+        })
+      );
+      sphere.position.set(
+        Math.cos(angle) * radius,
+        t.y - t.h * 0.25,
+        Math.sin(angle) * radius
+      );
+      group.add(sphere);
+      ornaments.push(sphere);
+    }
   });
 
-  return (
-    <g transform={`translate(${x}, ${y}) scale(${scale})`}>
-      <g className="tree-sway">
-      {/* Tronco aterriza primero */}
-      <motion.rect
-        x="-8"
-        y="-16"
-        width="16"
-        height="22"
-        rx="3"
-        fill="#4A2E1B"
-        initial={{ y: -120, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 20, delay: baseDelay }}
-      />
-
-      {/* Nivel inferior cae y encaja */}
-      <motion.g {...springPiece(0.14)}>
-        <polygon points="0,-96 -54,-16 54,-16" fill={tone} />
-        <path
-          d="M -20,-67 Q -6,-56 0,-64 Q 10,-55 21,-66 L 0,-96 Z"
-          fill={snowTone}
-          opacity="0.2"
-        />
-      </motion.g>
-
-      {/* Nivel medio cae y encaja */}
-      <motion.g {...springPiece(0.28)}>
-        <polygon points="0,-138 -42,-58 42,-58" fill={tone} />
-      </motion.g>
-
-      {/* Punta superior cae y encaja */}
-      <motion.g {...springPiece(0.42)}>
-        <polygon points="0,-178 -30,-102 30,-102" fill={tone} />
-        <path
-          d="M -29,-102 Q -14,-93 0,-100 Q 14,-93 29,-102 L 18,-126 Q 0,-118 -18,-126 Z"
-          fill={snowTone}
-          opacity="0.16"
-        />
-        <path d="M -11,-152 Q 0,-145 11,-152 L 0,-178 Z" fill={snowTone} opacity="0.92" />
-      </motion.g>
-
-      {/* Esferas se encienden una por una */}
-      {decorated && (
-        <motion.g
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 18, delay: baseDelay + 0.62 }}
-        >
-          <circle cx="-16" cy="-118" r="3.6" fill="#FFD166" className="twinkle-bulb" />
-          <circle cx="13" cy="-110" r="3.4" fill="#E21B3C" className="twinkle-bulb" style={{ animationDelay: '0.5s' }} />
-          <circle cx="-24" cy="-76" r="4" fill="#E21B3C" className="twinkle-bulb" style={{ animationDelay: '1.0s' }} />
-          <circle cx="2" cy="-72" r="3.8" fill="#FFD166" className="twinkle-bulb" style={{ animationDelay: '0.3s' }} />
-          <circle cx="24" cy="-66" r="3.6" fill="#FFF8E7" className="twinkle-bulb" style={{ animationDelay: '1.4s' }} />
-          <circle cx="-30" cy="-34" r="4.2" fill="#FFD166" className="twinkle-bulb" style={{ animationDelay: '0.8s' }} />
-          <circle cx="-4" cy="-30" r="4" fill="#38D39F" className="twinkle-bulb" style={{ animationDelay: '1.7s' }} />
-          <circle cx="26" cy="-28" r="4.2" fill="#E21B3C" className="twinkle-bulb" style={{ animationDelay: '0.4s' }} />
-        </motion.g>
-      )}
-
-      {/* Estrella dorada desciende al final con rebote */}
-      {star && (
-        <motion.g
-          initial={{ y: -120, scale: 0.2, opacity: 0, rotate: -360 }}
-          animate={{ y: 0, scale: 1, opacity: 1, rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 11, delay: baseDelay + 0.72 }}
-        >
-          <path
-            d="M 0,-195 L 4,-184 L 15,-184 L 6,-177 L 9,-166 L 0,-173 L -9,-166 L -6,-177 L -15,-184 L -4,-184 Z"
-            fill="#FFD166"
-            className="twinkle-bulb"
-          />
-        </motion.g>
-      )}
-      </g>
-    </g>
+  // Estrella dorada 3D en la punta
+  const star = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.24, 0),
+    new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      emissive: 0xffc333,
+      emissiveIntensity: 1.1,
+      metalness: 0.7,
+      roughness: 0.15,
+    })
   );
+  star.position.y = 3.92;
+  group.add(star);
+
+  group.scale.setScalar(scale);
+  return { group, star, ornaments };
 }
 
-function AnimatedGiftBox({
-  x,
-  y,
-  w,
-  h,
-  color,
-  ribbon,
-  delay,
-}: {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  color: string;
-  ribbon: string;
-  delay: number;
-}) {
-  return (
-    <motion.g
-      initial={{ y: -110, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 250, damping: 15, delay }}
-    >
-      <g transform={`translate(${x}, ${y})`}>
-        <rect x={0} y={-h} width={w} height={h} rx="3" fill={color} />
-        <rect x={w / 2 - 2.5} y={-h} width="5" height={h} fill={ribbon} />
-        <rect x={0} y={-h / 2 - 2} width={w} height="4" fill={ribbon} />
-        <ellipse cx={w / 2 - 5} cy={-h - 2} rx="5" ry="3" fill={ribbon} />
-        <ellipse cx={w / 2 + 5} cy={-h - 2} rx="5" ry="3" fill={ribbon} />
-      </g>
-    </motion.g>
+function createChristmasCottage3D(scale = 1): {
+  group: THREE.Group;
+  smokePuffs: THREE.Mesh[];
+} {
+  const group = new THREE.Group();
+  const smokePuffs: THREE.Mesh[] = [];
+
+  // Cuerpo de la cabaña
+  const body = new THREE.Mesh(
+    new THREE.BoxGeometry(1.7, 1.15, 1.4),
+    new THREE.MeshStandardMaterial({ color: 0x8b4513, roughness: 0.82 })
   );
+  body.position.y = 0.58;
+  group.add(body);
+
+  // Techo a dos aguas con nieve gruesa
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(1.38, 0.95, 4),
+    new THREE.MeshStandardMaterial({ color: 0xf4f8f6, roughness: 0.65 })
+  );
+  roof.position.y = 1.56;
+  roof.rotation.y = Math.PI / 4;
+  group.add(roof);
+
+  // Chimenea
+  const chimney = new THREE.Mesh(
+    new THREE.BoxGeometry(0.26, 0.65, 0.26),
+    new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.9 })
+  );
+  chimney.position.set(0.42, 1.78, -0.2);
+  group.add(chimney);
+
+  // Bolitas de humo 3D
+  for (let i = 0; i < 4; i++) {
+    const puff = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11 + i * 0.03, 10, 10),
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.55 - i * 0.1,
+        roughness: 1,
+      })
+    );
+    puff.position.set(0.42, 2.15 + i * 0.34, -0.2);
+    group.add(puff);
+    smokePuffs.push(puff);
+  }
+
+  // Puerta + corona navideña
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.62, 0.06),
+    new THREE.MeshStandardMaterial({ color: 0x4a2511, roughness: 0.85 })
+  );
+  door.position.set(0, 0.32, 0.71);
+  group.add(door);
+
+  const wreath = new THREE.Mesh(
+    new THREE.TorusGeometry(0.11, 0.035, 8, 16),
+    new THREE.MeshStandardMaterial({ color: 0x155d3b, roughness: 0.7 })
+  );
+  wreath.position.set(0, 0.44, 0.75);
+  group.add(wreath);
+
+  // Ventanas doradas iluminadas
+  const windowMat = new THREE.MeshStandardMaterial({
+    color: 0xffe082,
+    emissive: 0xffc107,
+    emissiveIntensity: 1.75,
+    roughness: 0.2,
+  });
+  const winLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.06), windowMat);
+  winLeft.position.set(-0.48, 0.68, 0.71);
+  group.add(winLeft);
+
+  const winRight = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.06), windowMat);
+  winRight.position.set(0.48, 0.68, 0.71);
+  group.add(winRight);
+
+  // Luz cálida proyectada desde la cabaña
+  const warmLight = new THREE.PointLight(0xffcc55, 2.2, 5.5);
+  warmLight.position.set(0, 0.9, 1.3);
+  group.add(warmLight);
+
+  group.scale.setScalar(scale);
+  return { group, smokePuffs };
+}
+
+function createGift3D(color: number, ribbonColor: number, size = 0.38): THREE.Group {
+  const group = new THREE.Group();
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(size, size * 0.82, size),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.45 })
+  );
+  box.position.y = size * 0.41;
+  group.add(box);
+
+  const ribbonMat = new THREE.MeshStandardMaterial({
+    color: ribbonColor,
+    metalness: 0.4,
+    roughness: 0.3,
+  });
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(size * 1.04, size * 0.85, size * 0.16), ribbonMat);
+  r1.position.y = size * 0.41;
+  group.add(r1);
+
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(size * 0.16, size * 0.85, size * 1.04), ribbonMat);
+  r2.position.y = size * 0.41;
+  group.add(r2);
+
+  return group;
+}
+
+function createTopLights3D(glowTex: THREE.CanvasTexture): {
+  group: THREE.Group;
+  bulbs: Array<{ mesh: THREE.Mesh; sprite: THREE.Sprite; phase: number }>;
+} {
+  const group = new THREE.Group();
+  const bulbs: Array<{ mesh: THREE.Mesh; sprite: THREE.Sprite; phase: number }> = [];
+
+  const curvePoints: THREE.Vector3[] = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const x = (t - 0.5) * 14.5;
+    const sag = Math.sin(((t * 3) % 1) * Math.PI) * 0.48;
+    const y = 5.45 - sag;
+    curvePoints.push(new THREE.Vector3(x, y, 2.2));
+  }
+
+  const curve = new THREE.CatmullRomCurve3(curvePoints);
+  const wire = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 48, 0.025, 6, false),
+    new THREE.MeshStandardMaterial({ color: 0x0b2e1f, roughness: 0.8 })
+  );
+  group.add(wire);
+
+  const bulbColors = [0xffd166, 0xff3b5c, 0x34d399, 0xfff8e7];
+  const socketMat = new THREE.MeshStandardMaterial({ color: 0x1b4332, metalness: 0.5, roughness: 0.4 });
+
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const pt = curve.getPoint(t);
+    const color = bulbColors[i % bulbColors.length];
+
+    const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.09, 8), socketMat);
+    socket.position.set(pt.x, pt.y - 0.04, pt.z);
+    group.add(socket);
+
+    const bulbMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 12, 12),
+      new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 1.5,
+        roughness: 0.15,
+      })
+    );
+    bulbMesh.scale.set(0.85, 1.25, 0.85);
+    bulbMesh.position.set(pt.x, pt.y - 0.15, pt.z);
+    group.add(bulbMesh);
+
+    const sprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        color,
+        transparent: true,
+        opacity: 0.58,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    sprite.scale.set(0.75, 0.75, 1);
+    sprite.position.copy(bulbMesh.position);
+    group.add(sprite);
+
+    bulbs.push({ mesh: bulbMesh, sprite, phase: i * 0.45 });
+  }
+
+  return { group, bulbs };
 }
 
 export function Snowfall() {
-  const bokehOrbs = Array.from({ length: 14 }, (_, i) => ({
-    id: i,
-    left: `${(i * 7.3 + 4) % 94}%`,
-    size: 18 + (i % 4) * 14,
-    duration: `${13 + (i % 5) * 3}s`,
-    delay: `-${(i * 1.4) % 12}s`,
-    color: i % 3 === 0 ? 'rgba(255, 209, 102, 0.22)' : i % 3 === 1 ? 'rgba(56, 211, 159, 0.2)' : 'rgba(226, 27, 60, 0.16)',
-  }));
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let renderer: THREE.WebGLRenderer | null = null;
+    let animId = 0;
+
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x092418, 0.028);
+
+    const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 3.1, 11.5);
+    camera.lookAt(0, 1.7, 0);
+
+    // Luces
+    scene.add(new THREE.HemisphereLight(0xbbe0ff, 0x16422c, 1.0));
+    const dirLight = new THREE.DirectionalLight(0xfff2d6, 1.35);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+
+    // Terreno nevado 3D ondulado
+    const groundGeo = new THREE.PlaneGeometry(42, 28, 36, 24);
+    groundGeo.rotateX(-Math.PI / 2);
+    const pos = groundGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const hill = Math.sin(x * 0.35) * 0.25 + Math.cos(z * 0.4) * 0.22 - Math.min(0, z) * 0.06;
+      pos.setY(i, hill - 0.1);
+    }
+    groundGeo.computeVertexNormals();
+    const ground = new THREE.Mesh(
+      groundGeo,
+      new THREE.MeshStandardMaterial({ color: 0xeef5f2, roughness: 0.78 })
+    );
+    scene.add(ground);
+
+    // 8 Árboles de Navidad 3D decorados
+    const treePlacements = [
+      { x: -6.4, z: 0.8, s: 1.05 },
+      { x: -4.4, z: -0.6, s: 0.9 },
+      { x: -2.9, z: -2.8, s: 0.82 },
+      { x: 6.4, z: 0.7, s: 1.08 },
+      { x: 4.5, z: -0.7, s: 0.92 },
+      { x: 2.9, z: -2.9, s: 0.84 },
+      { x: -1.6, z: -4.8, s: 0.95 },
+      { x: 1.9, z: -4.9, s: 0.9 },
+    ];
+
+    const trees = treePlacements.map((tp, idx) => {
+      const t = createChristmasTree3D(tp.s);
+      t.group.position.set(tp.x, 0, tp.z);
+      t.group.userData = { baseScale: tp.s, delay: idx * 0.09 };
+      if (!reducedMotion) {
+        t.group.position.y = 4.5;
+        t.group.scale.setScalar(0.01);
+      }
+      scene.add(t.group);
+      return t;
+    });
+
+    // 3 Casitas Navideñas 3D iluminadas
+    const cottagePlacements = [
+      { x: -5.5, z: -1.8, ry: 0.38, s: 1.0 },
+      { x: 5.5, z: -1.9, ry: -0.4, s: 1.0 },
+      { x: 0.1, z: -5.6, ry: 0.04, s: 1.08 },
+    ];
+
+    const cottages = cottagePlacements.map((cp) => {
+      const c = createChristmasCottage3D(cp.s);
+      c.group.position.set(cp.x, 0, cp.z);
+      c.group.rotation.y = cp.ry;
+      scene.add(c.group);
+      return c;
+    });
+
+    // Regalos 3D al pie de los árboles delanteros
+    const gifts = [
+      { x: -5.7, z: 1.5, c: 0xe21b3c, r: 0xffd166, s: 0.42 },
+      { x: -5.2, z: 1.7, c: 0xffd166, r: 0x155d3b, s: 0.34 },
+      { x: 5.7, z: 1.4, c: 0x155d3b, r: 0xffd166, s: 0.44 },
+      { x: 5.2, z: 1.7, c: 0xe21b3c, r: 0xffffff, s: 0.34 },
+    ];
+    gifts.forEach((g) => {
+      const mesh = createGift3D(g.c, g.r, g.s);
+      mesh.position.set(g.x, 0, g.z);
+      mesh.rotation.y = Math.random() * Math.PI;
+      scene.add(mesh);
+    });
+
+    // Luces navideñas 3D en la parte superior
+    const glowTex = createSoftCircleTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.2)');
+    const topLights = createTopLights3D(glowTex);
+    scene.add(topLights.group);
+
+    // Nieve volumétrica 3D (650 copos)
+    const snowCount = 650;
+    const snowPos = new Float32Array(snowCount * 3);
+    const snowSpeed = new Float32Array(snowCount);
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 26;
+      snowPos[i * 3 + 1] = Math.random() * 12;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+      snowSpeed[i] = 0.015 + Math.random() * 0.028;
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    const snowMat = new THREE.PointsMaterial({
+      size: 0.19,
+      map: glowTex,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const snowPoints = new THREE.Points(snowGeo, snowMat);
+    scene.add(snowPoints);
+
+    const onResize = () => {
+      if (!renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    };
+    window.addEventListener('resize', onResize);
+
+    const startTime = performance.now();
+
+    const animate = (now: number) => {
+      const t = (now - startTime) / 1000;
+
+      if (!reducedMotion) {
+        // Movimiento cinematográfico suave de cámara
+        camera.position.x = Math.sin(t * 0.22) * 0.45;
+        camera.lookAt(0, 1.7, 0);
+
+        // Entrada elástica de árboles y balanceo continuo
+        trees.forEach((tree, idx) => {
+          const { baseScale, delay } = tree.group.userData as { baseScale: number; delay: number };
+          const localT = Math.max(0, t - delay);
+          if (localT < 1.1) {
+            const p = Math.min(1, localT / 0.85);
+            const ease = 1 - Math.pow(1 - p, 3);
+            tree.group.position.y = (1 - ease) * 4.5;
+            tree.group.scale.setScalar(0.01 + ease * (baseScale - 0.01));
+          } else {
+            tree.group.position.y = 0;
+            tree.group.scale.setScalar(baseScale);
+            tree.group.rotation.z = Math.sin(t * 1.1 + idx) * 0.018;
+          }
+          tree.star.rotation.y = t * 1.4 + idx;
+        });
+
+        // Humo de chimeneas 3D subiendo
+        cottages.forEach((c, cIdx) => {
+          c.smokePuffs.forEach((puff, pIdx) => {
+            const cycle = ((t * 0.45 + pIdx * 0.25 + cIdx * 0.3) % 1);
+            puff.position.y = 2.05 + cycle * 1.35;
+            puff.position.x = 0.42 + Math.sin(t * 1.6 + pIdx) * 0.08;
+            const mat = puff.material as THREE.MeshStandardMaterial;
+            mat.opacity = (1 - cycle) * 0.52;
+          });
+        });
+
+        // Onda luminosa en las luces 3D superiores
+        topLights.bulbs.forEach((b) => {
+          const pulse = 0.72 + Math.sin(t * 2.8 + b.phase) * 0.28;
+          (b.mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.0 + pulse * 0.8;
+          b.sprite.material.opacity = 0.35 + pulse * 0.35;
+        });
+
+        // Nieve 3D cayendo
+        const arr = snowGeo.attributes.position.array as Float32Array;
+        for (let i = 0; i < snowCount; i++) {
+          arr[i * 3 + 1] -= snowSpeed[i];
+          arr[i * 3] += Math.sin(t * 0.8 + i) * 0.004;
+          if (arr[i * 3 + 1] < -0.2) {
+            arr[i * 3 + 1] = 11.5;
+            arr[i * 3] = (Math.random() - 0.5) * 26;
+          }
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+      }
+
+      renderer!.render(scene, camera);
+      animId = window.requestAnimationFrame(animate);
+    };
+
+    animId = window.requestAnimationFrame(animate);
+
+    return () => {
+      window.cancelAnimationFrame(animId);
+      window.removeEventListener('resize', onResize);
+      if (renderer) {
+        renderer.dispose();
+        if (renderer.domElement.parentNode === container) {
+          container.removeChild(renderer.domElement);
+        }
+      }
+    };
+  }, []);
 
   return (
-    <div className="holiday-backdrop" aria-hidden="true">
-      {/* Aurora boreal navideña */}
-      <div className="holiday-aurora" />
-
-      {/* Orbes bokeh flotantes */}
-      {bokehOrbs.map((orb) => (
-        <span
-          key={orb.id}
-          className="bokeh-orb"
-          style={{
-            left: orb.left,
-            bottom: '-10%',
-            width: orb.size,
-            height: orb.size,
-            background: orb.color,
-            animationDuration: orb.duration,
-            animationDelay: orb.delay,
-          }}
-        />
-      ))}
-
-      {/* Esferas navideñas colgantes en las esquinas */}
-      <svg
-        style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: 150, pointerEvents: 'none', zIndex: 1 }}
-        viewBox="0 0 1440 150"
-        preserveAspectRatio="none"
-      >
-        <g className="hanging-ornament" style={{ animationDelay: '0s' }}>
-          <line x1="56" y1="0" x2="56" y2="54" stroke="#FFD166" strokeWidth="1.6" opacity="0.7" />
-          <rect x="51" y="52" width="10" height="6" rx="2" fill="#FFD166" />
-          <circle cx="56" cy="72" r="15" fill="#E21B3C" />
-          <circle cx="51" cy="67" r="4" fill="rgba(255,255,255,0.45)" />
-        </g>
-        <g className="hanging-ornament" style={{ animationDelay: '1.1s' }}>
-          <line x1="110" y1="0" x2="110" y2="34" stroke="#FFD166" strokeWidth="1.4" opacity="0.65" />
-          <rect x="106" y="32" width="8" height="5" rx="2" fill="#FFD166" />
-          <circle cx="110" cy="48" r="11" fill="#FFD166" />
-          <circle cx="106" cy="44" r="3" fill="rgba(255,255,255,0.5)" />
-        </g>
-        <g className="hanging-ornament" style={{ animationDelay: '0.6s' }}>
-          <line x1="1330" y1="0" x2="1330" y2="36" stroke="#FFD166" strokeWidth="1.4" opacity="0.65" />
-          <rect x="1326" y="34" width="8" height="5" rx="2" fill="#FFD166" />
-          <circle cx="1330" cy="50" r="11" fill="#FFD166" />
-          <circle cx="1326" cy="46" r="3" fill="rgba(255,255,255,0.5)" />
-        </g>
-        <g className="hanging-ornament" style={{ animationDelay: '1.6s' }}>
-          <line x1="1384" y1="0" x2="1384" y2="56" stroke="#FFD166" strokeWidth="1.6" opacity="0.7" />
-          <rect x="1379" y="54" width="10" height="6" rx="2" fill="#FFD166" />
-          <circle cx="1384" cy="74" r="15" fill="#E21B3C" />
-          <circle cx="1379" cy="69" r="4" fill="rgba(255,255,255,0.45)" />
-        </g>
-      </svg>
-      {/* Estrellas parpadeantes y estrella fugaz */}
-      <svg
-        style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: 260, pointerEvents: 'none', zIndex: 0 }}
-        viewBox="0 0 1440 260"
-        preserveAspectRatio="none"
-      >
-        {SKY_STARS.map((s, idx) => (
-          <circle
-            key={idx}
-            cx={s.x}
-            cy={s.y}
-            r={s.r}
-            fill="#FFF8E7"
-            className="twinkle-bulb"
-            style={{ animationDelay: s.delay }}
-          />
-        ))}
-        <motion.line
-          x1="-120"
-          y1="40"
-          x2="-20"
-          y2="68"
-          stroke="#FFD166"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          initial={{ x: 0, y: 0, opacity: 0 }}
-          animate={{ x: [0, 1650], y: [0, 210], opacity: [0, 1, 1, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 8, ease: 'easeOut' }}
-        />
-      </svg>
-
-      {/* Guirnalda superior desciende suavemente y enciende bombillas */}
-      <motion.svg
-        className="holiday-lights"
-        viewBox="0 0 1440 64"
-        preserveAspectRatio="none"
-        initial={{ y: -42, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-      >
-        <path
-          d="M 0 14 Q 360 58 720 14 Q 1080 58 1440 14"
-          fill="none"
-          stroke="rgba(11, 46, 31, 0.88)"
-          strokeWidth="3.5"
-        />
-        <path
-          d="M 0 14 Q 360 58 720 14 Q 1080 58 1440 14"
-          fill="none"
-          stroke="rgba(212, 175, 55, 0.4)"
-          strokeWidth="1.5"
-        />
-        {BULBS.map((b, i) => (
-          <motion.g
-            key={i}
-            initial={{ opacity: 0, scale: 0.4 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 18, delay: b.enterDelay }}
-          >
-            <g transform={`translate(${b.x}, ${b.y})`}>
-              <rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#183D2C" />
-              <circle
-                cx="0"
-                cy="9"
-                r="11"
-                fill={b.color}
-                opacity="0.24"
-                className="twinkle-bulb"
-                style={{ animationDelay: b.delay }}
-              />
-              <ellipse
-                cx="0"
-                cy="8"
-                rx="4.8"
-                ry="6.5"
-                fill={b.color}
-                className="twinkle-bulb"
-                style={{ animationDelay: b.delay }}
-              />
-            </g>
-          </motion.g>
-        ))}
-      </motion.svg>
-
-      {/* Nieve continua en capas */}
-      <div className="snowfall-layer">
-        {FLAKES.map((flake) => (
-          <span
-            key={flake.id}
-            className="snowflake"
-            style={
-              {
-                left: flake.left,
-                animationDelay: flake.delay,
-                animationDuration: flake.duration,
-                fontSize: flake.size,
-                opacity: flake.opacity,
-                '--snow-sway': flake.sway,
-              } as CSSProperties
-            }
-          >
-            {flake.glyph}
-          </span>
-        ))}
-      </div>
-
-      {/* Horizonte inferior nevado con árboles que caen y se arman */}
-      <svg
-        className="holiday-landscape"
-        viewBox="0 0 1440 220"
-        preserveAspectRatio="xMidYMax slice"
-      >
-        <motion.path
-          d="M 0 165 Q 240 112 520 148 Q 840 185 1120 132 Q 1300 105 1440 138 L 1440 220 L 0 220 Z"
-          fill="#DDE8E1"
-          opacity="0.28"
-          initial={{ y: 40, opacity: 0 }}
-          animate={{ y: 0, opacity: 0.28 }}
-          transition={{ duration: 0.65, ease: 'easeOut' }}
-        />
-
-        {/* Árboles de fondo */}
-        <AnimatedPineTree x={180} y={168} scale={0.78} tone="#0D3C26" decorated={false} star={false} baseDelay={0.18} />
-        <AnimatedPineTree x={320} y={176} scale={0.58} tone="#104A2F" decorated={false} star={false} baseDelay={0.32} />
-        <AnimatedPineTree x={1110} y={174} scale={0.62} tone="#104A2F" decorated={false} star={false} baseDelay={0.28} />
-        <AnimatedPineTree x={1255} y={164} scale={0.82} tone="#0D3C26" decorated={false} star={false} baseDelay={0.15} />
-
-        {/* Árboles protagonistas decorados que se arman pieza por pieza */}
-        <AnimatedPineTree x={92} y={196} scale={1.0} tone="#125135" baseDelay={0.1} />
-        <AnimatedPineTree x={252} y={204} scale={0.72} tone="#196643" baseDelay={0.36} />
-        <AnimatedPineTree x={1186} y={204} scale={0.74} tone="#196643" baseDelay={0.4} />
-        <AnimatedPineTree x={1350} y={198} scale={1.02} tone="#125135" baseDelay={0.16} />
-
-        {/* Colina nevada principal sube suavemente */}
-        <motion.g
-          initial={{ y: 36, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-        >
-          <path
-            d="M 0 192 Q 180 166 420 188 Q 720 214 1020 184 Q 1260 162 1440 186 L 1440 220 L 0 220 Z"
-            fill="#F5F2EB"
-          />
-          <path
-            d="M 0 202 Q 260 186 580 205 Q 920 222 1220 196 Q 1340 188 1440 196 L 1440 220 L 0 220 Z"
-            fill="#E8EFEA"
-            opacity="0.72"
-          />
-        </motion.g>
-
-        {/* Regalos caen al pie de los árboles */}
-        <AnimatedGiftBox x={136} y={206} w={26} h={20} color="#E21B3C" ribbon="#FFD166" delay={0.95} />
-        <AnimatedGiftBox x={166} y={208} w={20} h={16} color="#D4AF37" ribbon="#155D3B" delay={1.08} />
-        <AnimatedGiftBox x={1276} y={206} w={24} h={19} color="#D4AF37" ribbon="#E21B3C" delay={1.02} />
-        <AnimatedGiftBox x={1304} y={209} w={28} h={22} color="#E21B3C" ribbon="#FFFFFF" delay={1.15} />
-      </svg>
-    </div>
+    <div
+      ref={containerRef}
+      aria-hidden="true"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        pointerEvents: 'none',
+        zIndex: 0,
+      }}
+    />
   );
 }

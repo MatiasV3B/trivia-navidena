@@ -164,7 +164,7 @@ export function PlayerView() {
         }}
       >
         <span className="loading-on-dark" style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-          Conectando con la Trivia Navideña...
+          Conectando con El Reto 24 del 24...
         </span>
       </div>
     );
@@ -208,7 +208,7 @@ export function PlayerView() {
               <TreePine size={26} strokeWidth={2.2} />
             </span>
             <Heading level={2} justify="center" className="display-title" style={{ marginTop: 4 }}>
-              TRIVIA NAVIDEÑA
+              EL RETO 24 DEL 24
             </Heading>
             <Text size="sm" color="secondary" as="p" justify="center">
               Familia Vergara Castaño

@@ -56,8 +56,8 @@ export function HostLobby({
     <div
       style={{
         minHeight: '100dvh',
-        padding: '62px 36px 140px',
-        maxWidth: 1280,
+        padding: '76px 32px 135px',
+        maxWidth: 1120,
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
@@ -88,10 +88,10 @@ export function HostLobby({
           </span>
           <div>
             <Heading level={1} className="display-title" style={{ fontSize: 'clamp(1.35rem, 2.4vw, 2rem)' }}>
-              TRIVIA NAVIDEÑA VERGARA CASTAÑO
+              EL RETO 24 DEL 24
             </Heading>
             <Text color="secondary" size="base">
-              Escanea el código QR con tu celular para unirte a la partida
+              Familia Vergara Castaño · Escanea el código QR con tu celular para unirte
             </Text>
           </div>
         </div>

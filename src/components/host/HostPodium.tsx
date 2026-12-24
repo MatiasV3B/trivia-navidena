@@ -58,7 +58,7 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
           </span>
           <div>
             <Heading level={1} className="display-title">
-              PODIO FINAL — TRIVIA NAVIDEÑA
+              PODIO FINAL — EL RETO 24 DEL 24
             </Heading>
             <Text size="lg" color="secondary">
               Familia Vergara Castaño

@@ -1,4 +1,4 @@
-# TRIVIA NAVIDEÑA VERGARA CASTAÑO
+# El Reto 24 del 24
 
 Aplicación web en tiempo real estilo Kahoot para jugar en familia, construida con **React 19 + TypeScript + Astryx + Motion + Supabase Realtime** y desplegada en **Vercel**.
 

@@ -231,7 +231,7 @@ export function HostView() {
       <AlertDialog
         isOpen={resetOpen}
         onOpenChange={setResetOpen}
-        title="¿Reiniciar la Trivia Navideña?"
+        title="¿Reiniciar El Reto 24 del 24?"
         description="Se borrarán los puntajes actuales y el juego volverá al Lobby."
         actionLabel="Sí, reiniciar"
         cancelLabel="Cancelar"

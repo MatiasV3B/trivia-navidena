@@ -61,7 +61,7 @@ export function HostPinGate({ onUnlocked }: HostPinGateProps) {
                 Modo TV / Presentador
               </Heading>
               <Text color="secondary" size="sm" as="p" justify="center">
-                Ingresa el PIN de anfitrión para controlar la Trivia Navideña.
+                Ingresa el PIN de anfitrión para controlar El Reto 24 del 24.
               </Text>
             </div>
 
