@@ -139,14 +139,17 @@ export function HostQuestion({
           <img
             src={photo}
             alt={question.persona}
+            loading="eager"
+            decoding="sync"
             className="gold-glow"
             style={{
-              width: 108,
-              height: 108,
-              borderRadius: '50%',
+              width: 164,
+              height: 196,
+              borderRadius: 20,
               objectFit: 'cover',
-              objectPosition: 'center 22%',
+              objectPosition: 'center 20%',
               border: '3px solid #FFD166',
+              display: 'block',
             }}
           />
         )}

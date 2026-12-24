@@ -31,108 +31,120 @@ export function HostGetReady({
         minHeight: '100dvh',
         display: 'grid',
         placeItems: 'center',
-        padding: '32px 40px',
+        padding: '60px 36px 96px',
         position: 'relative',
         zIndex: 1,
       }}
     >
       <motion.div
         key={questionIndex}
-        initial={{ opacity: 0, y: 22, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ type: 'spring', bounce: 0.14, duration: 0.46 }}
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', bounce: 0.12, duration: 0.44 }}
         className="glass-card"
         style={{
-          padding: '48px 56px',
-          textAlign: 'center',
+          padding: '40px 48px',
           width: '100%',
-          maxWidth: 1020,
-          display: 'flex',
-          flexDirection: 'column',
+          maxWidth: photo ? 1120 : 960,
+          display: 'grid',
+          gridTemplateColumns: photo ? 'minmax(230px, 330px) 1fr' : '1fr',
           alignItems: 'center',
-          gap: 22,
+          gap: photo ? 44 : 22,
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-            gap: 10,
-          }}
-        >
-          <Badge label={`Pregunta ${questionIndex + 1} de ${totalQuestions}`} variant="neutral" />
-          <Badge
-            label={question?.persona ?? 'Familia'}
-            variant="warning"
-            icon={<Sparkles size={13} />}
-          />
-        </div>
-
         {photo && (
           <motion.div
-            initial={{ scale: 0.45, opacity: 0, rotate: -6 }}
-            animate={{ scale: 1, opacity: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 14, delay: 0.06 }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 210, damping: 18, delay: 0.05 }}
             className="gold-glow"
             style={{
-              width: 176,
-              height: 176,
-              borderRadius: '50%',
+              width: 'clamp(230px, 24vw, 330px)',
+              height: 'clamp(280px, 38vh, 410px)',
+              borderRadius: 26,
               padding: 4,
               background: 'linear-gradient(145deg, #FFD166, #D4AF37)',
+              justifySelf: 'center',
             }}
           >
             <img
               src={photo}
               alt={question?.persona ?? ''}
+              loading="eager"
+              decoding="sync"
               style={{
                 width: '100%',
                 height: '100%',
-                borderRadius: '50%',
+                borderRadius: 22,
                 objectFit: 'cover',
-                objectPosition: 'center 22%',
+                objectPosition: 'center 20%',
                 display: 'block',
               }}
             />
           </motion.div>
         )}
 
-        <Heading
-          level={1}
-          justify="center"
-          className="display-title"
+        <div
           style={{
-            fontSize: 'clamp(2.2rem, 4.2vw, 3.8rem)',
-            maxWidth: 900,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: photo ? 'flex-start' : 'center',
+            textAlign: photo ? 'left' : 'center',
+            gap: 20,
           }}
         >
-          {question?.pregunta ?? 'Preparando pregunta...'}
-        </Heading>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: photo ? 'flex-start' : 'center',
+              flexWrap: 'wrap',
+              gap: 10,
+            }}
+          >
+            <Badge label={`Pregunta ${questionIndex + 1} de ${totalQuestions}`} variant="neutral" />
+            <Badge
+              label={question?.persona ?? 'Familia'}
+              variant="warning"
+              icon={<Sparkles size={13} />}
+            />
+          </div>
 
-        <div style={{ width: '100%', maxWidth: 460, marginTop: 6 }}>
-          <ProgressBar
-            label="Tiempo para ver las opciones"
-            isLabelHidden
-            value={progressValue}
-            max={GET_READY_DURATION_MS}
-            variant="accent"
-          />
-          <div style={{ marginTop: 12 }}>
-            <Text size="lg" color="secondary" weight="semibold">
-              Opciones en{' '}
-              <motion.span
-                key={sec}
-                initial={{ scale: 1.7, opacity: 0.4 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 16 }}
-                className="tabular-nums"
-                style={{ display: 'inline-block', color: '#FFD166', fontWeight: 900, fontSize: '1.45rem' }}
-              >
-                {sec}s
-              </motion.span>
-            </Text>
+          <Heading
+            level={1}
+            justify={photo ? 'start' : 'center'}
+            className="display-title"
+            style={{
+              fontSize: 'clamp(2.1rem, 3.8vw, 3.4rem)',
+              maxWidth: 720,
+            }}
+          >
+            {question?.pregunta ?? 'Preparando pregunta...'}
+          </Heading>
+
+          <div style={{ width: '100%', maxWidth: 440, marginTop: 4 }}>
+            <ProgressBar
+              label="Tiempo para ver las opciones"
+              isLabelHidden
+              value={progressValue}
+              max={GET_READY_DURATION_MS}
+              variant="accent"
+            />
+            <div style={{ marginTop: 12 }}>
+              <Text size="lg" color="secondary" weight="semibold">
+                Opciones en{' '}
+                <motion.span
+                  key={sec}
+                  initial={{ opacity: 0.45, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+                  className="tabular-nums"
+                  style={{ display: 'inline-block', color: '#FFD166', fontWeight: 900, fontSize: '1.45rem' }}
+                >
+                  {sec}s
+                </motion.span>
+              </Text>
+            </div>
           </div>
         </div>
       </motion.div>

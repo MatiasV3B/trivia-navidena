@@ -71,14 +71,17 @@ export function HostReveal({
             <img
               src={photo}
               alt={question.persona}
+              loading="eager"
+              decoding="sync"
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: '50%',
+                width: 72,
+                height: 72,
+                borderRadius: 16,
                 objectFit: 'cover',
-                objectPosition: 'center 22%',
-                border: '2px solid #FFD166',
+                objectPosition: 'center 20%',
+                border: '2.5px solid #FFD166',
                 flexShrink: 0,
+                display: 'block',
               }}
             />
           )}

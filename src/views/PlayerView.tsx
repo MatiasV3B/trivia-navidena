@@ -455,17 +455,20 @@ export function PlayerView() {
             <motion.img
               src={photo}
               alt={currentQuestion?.persona ?? ''}
-              initial={{ scale: 0.6, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 240, damping: 16 }}
+              loading="eager"
+              decoding="sync"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 18 }}
               className="gold-glow"
               style={{
-                width: 118,
-                height: 118,
-                borderRadius: '50%',
+                width: 196,
+                height: 228,
+                borderRadius: 22,
                 objectFit: 'cover',
-                objectPosition: 'center 22%',
+                objectPosition: 'center 20%',
                 border: '3px solid #FFD166',
+                display: 'block',
               }}
             />
           )}
@@ -572,14 +575,17 @@ export function PlayerView() {
               <img
                 src={photo}
                 alt={currentQuestion.persona}
+                loading="eager"
+                decoding="sync"
                 style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: '50%',
+                  width: 56,
+                  height: 56,
+                  borderRadius: 14,
                   objectFit: 'cover',
-                  objectPosition: 'center 22%',
+                  objectPosition: 'center 20%',
                   border: '2px solid #FFD166',
                   flexShrink: 0,
+                  display: 'block',
                 }}
               />
             )}
