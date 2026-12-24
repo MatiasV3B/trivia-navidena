@@ -5,6 +5,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { Badge } from '@astryxdesign/core/Badge';
 import { ArrowRight, CheckCircle2, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { KAHOOT_OPTIONS } from '../../lib/constants';
+import { getPersonPhoto } from '../../lib/personPhotos';
 import type { PublicQuestion, TriviaPlayer } from '../../lib/types';
 import { KahootShape } from '../KahootShape';
 import { Leaderboard } from '../Leaderboard';
@@ -36,6 +37,7 @@ export function HostReveal({
 }: HostRevealProps) {
   const isLast = questionIndex + 1 >= totalQuestions;
   const maxVotes = Math.max(1, ...voteCounts);
+  const photo = getPersonPhoto(question.persona);
 
   return (
     <div
@@ -65,6 +67,21 @@ export function HostReveal({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          {photo && (
+            <img
+              src={photo}
+              alt={question.persona}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: '50%',
+                objectFit: 'cover',
+                objectPosition: 'center 22%',
+                border: '2px solid #FFD166',
+                flexShrink: 0,
+              }}
+            />
+          )}
           <Badge label={`Pregunta ${questionIndex + 1} de ${totalQuestions}`} variant="neutral" />
           <Heading level={3} maxLines={1}>
             {question.pregunta}

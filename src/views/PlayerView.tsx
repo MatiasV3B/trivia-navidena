@@ -561,10 +561,29 @@ export function PlayerView() {
               padding: '9px 12px',
               marginBottom: 10,
               flexShrink: 0,
-              textAlign: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
+              textAlign: photo ? 'left' : 'center',
             }}
           >
-            <Text size="sm" weight="bold" maxLines={2} as="div" justify="center">
+            {photo && (
+              <img
+                src={photo}
+                alt={currentQuestion.persona}
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  objectPosition: 'center 22%',
+                  border: '2px solid #FFD166',
+                  flexShrink: 0,
+                }}
+              />
+            )}
+            <Text size="sm" weight="bold" maxLines={2} as="div" justify={photo ? 'start' : 'center'}>
               {currentQuestion.pregunta}
             </Text>
           </div>
