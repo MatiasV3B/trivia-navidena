@@ -114,14 +114,16 @@ export function HostLobby({
               onClick={onNextTrack}
             />
           )}
-          <Button
-            variant="primary"
-            size="lg"
-            label={`Iniciar Juego (${players.length})`}
-            icon={<Play size={18} />}
-            isDisabled={players.length === 0}
-            onClick={onStart}
-          />
+          <div className={players.length > 0 ? 'cta-glow' : undefined}>
+            <Button
+              variant="primary"
+              size="lg"
+              label={`Iniciar Juego (${players.length})`}
+              icon={<Play size={18} />}
+              isDisabled={players.length === 0}
+              onClick={onStart}
+            />
+          </div>
         </div>
       </motion.div>
 
@@ -157,12 +159,12 @@ export function HostLobby({
           </div>
 
           <div
+            className="gold-glow"
             style={{
               background: '#ffffff',
               padding: 10,
               borderRadius: 20,
-              border: '1px solid rgba(255, 209, 102, 0.45)',
-              boxShadow: '0 14px 30px -12px rgba(0, 0, 0, 0.45)',
+              border: '1px solid rgba(255, 209, 102, 0.55)',
             }}
           >
             <canvas ref={canvasRef} />
@@ -263,9 +265,9 @@ export function HostLobby({
                 <motion.div
                   key={p.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.88, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ type: 'spring', bounce: 0.22, duration: 0.4, delay: Math.min(idx * 0.03, 0.2) }}
+                  initial={{ opacity: 0, scale: 0.4, rotate: -8, y: 18 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0, y: 0 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 14, delay: Math.min(idx * 0.04, 0.25) }}
                   style={{
                     display: 'flex',
                     alignItems: 'center',

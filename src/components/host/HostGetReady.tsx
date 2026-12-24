@@ -111,9 +111,16 @@ export function HostGetReady({
           <div style={{ marginTop: 12 }}>
             <Text size="lg" color="secondary" weight="semibold">
               Opciones en{' '}
-              <span className="tabular-nums" style={{ color: '#FFD166', fontWeight: 900, fontSize: '1.35rem' }}>
+              <motion.span
+                key={sec}
+                initial={{ scale: 1.7, opacity: 0.4 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 16 }}
+                className="tabular-nums"
+                style={{ display: 'inline-block', color: '#FFD166', fontWeight: 900, fontSize: '1.45rem' }}
+              >
                 {sec}s
-              </span>
+              </motion.span>
             </Text>
           </div>
         </div>

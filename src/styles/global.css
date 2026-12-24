@@ -242,6 +242,139 @@ body,
   }
 }
 
+.gold-glow {
+  box-shadow:
+    0 0 28px rgba(255, 209, 102, 0.36),
+    0 18px 40px -15px rgba(0, 0, 0, 0.55);
+}
+
+.cta-glow {
+  animation: cta-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes cta-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 209, 102, 0.72));
+  }
+}
+
+.sunburst-rays {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 209, 102, 0.24) 0deg 12deg,
+    transparent 12deg 24deg
+  );
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 20%, transparent 72%);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 20%, transparent 72%);
+  animation: spin-rays 14s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spin-rays {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Aurora boreal navideña animada */
+.holiday-aurora {
+  position: fixed;
+  inset: -15%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60% 42% at 25% 22%, rgba(31, 138, 91, 0.34), transparent 70%),
+    radial-gradient(50% 38% at 75% 28%, rgba(255, 209, 102, 0.16), transparent 70%),
+    radial-gradient(55% 40% at 50% 72%, rgba(226, 27, 60, 0.16), transparent 72%);
+  filter: blur(42px);
+  animation: aurora-drift 16s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-2%, 3%, 0) scale(1.02);
+    opacity: 0.85;
+  }
+}
+
+.bokeh-orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(2px);
+  animation: bokeh-float linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes bokeh-float {
+  0% {
+    transform: translateY(18vh) scale(0.8);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.55;
+  }
+  82% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-108vh) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.hanging-ornament {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: ornament-swing 4.6s ease-in-out infinite;
+}
+
+@keyframes ornament-swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.tree-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: tree-breeze 5.5s ease-in-out infinite;
+}
+
+@keyframes tree-breeze {
+  0%,
+  100% {
+    transform: rotate(-0.9deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
 @media (max-width: 640px) {
   .holiday-lights {
     height: 40px;

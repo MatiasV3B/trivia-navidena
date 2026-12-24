@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
-import { Award, Crown, Medal, RotateCcw, Trophy } from 'lucide-react';
+import { Award, Crown, Medal, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { PODIUM_PRIZES } from '../../lib/constants';
 import type { TriviaPlayer } from '../../lib/types';
 import { ConfettiCanvas } from '../ConfettiCanvas';
@@ -17,6 +17,7 @@ interface HostPodiumProps {
 
 export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
   const [showFullTable, setShowFullTable] = useState(false);
+  const [burstTrigger, setBurstTrigger] = useState(0);
   const first = sortedPlayers[0];
   const second = sortedPlayers[1];
   const third = sortedPlayers[2];
@@ -30,12 +31,12 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
-        gap: 24,
+        gap: 20,
         position: 'relative',
         zIndex: 1,
       }}
     >
-      <ConfettiCanvas />
+      <ConfettiCanvas burstTrigger={burstTrigger} withFireworks withSound />
 
       <div
         className="glass-bar"
@@ -64,7 +65,13 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
             </Text>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Button
+            variant="secondary"
+            icon={<Sparkles size={16} />}
+            label="Fuegos Artificiales"
+            onClick={() => setBurstTrigger((n) => n + 1)}
+          />
           <Button
             variant="secondary"
             label={showFullTable ? 'Ver Podio' : 'Ver Tabla Completa'}
@@ -78,6 +85,44 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
           />
         </div>
       </div>
+
+      {/* Trofeo Dorado Protagonista Animado */}
+      {!showFullTable && (
+        <div
+          style={{
+            position: 'relative',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            height: 112,
+            zIndex: 6,
+          }}
+        >
+          <div className="sunburst-rays" />
+          <motion.div
+            initial={{ scale: 0, rotate: -30, y: 40 }}
+            animate={{ scale: [0, 1.28, 1], rotate: 0, y: 0 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 12, delay: 0.15 }}
+          >
+            <motion.div
+              animate={{ y: [0, -10, 0], rotate: [-5, 5, -5] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+              style={{
+                width: 88,
+                height: 88,
+                borderRadius: '50%',
+                background: 'radial-gradient(circle at 35% 30%, #FFF3B0, #FFD166 55%, #B88918 100%)',
+                display: 'grid',
+                placeItems: 'center',
+                boxShadow: '0 0 36px rgba(255, 209, 102, 0.72), 0 12px 24px rgba(0,0,0,0.45)',
+                border: '3px solid #FFF8E7',
+              }}
+            >
+              <Trophy size={48} color="#4A2E00" strokeWidth={2.4} />
+            </motion.div>
+          </motion.div>
+        </div>
+      )}
 
       {showFullTable ? (
         <div className="glass-card" style={{ padding: 28, position: 'relative', zIndex: 6 }}>
@@ -98,22 +143,22 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
         >
           {/* 2nd Place */}
           <motion.div
-            initial={{ opacity: 0, y: 48 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', bounce: 0.22, delay: 0.25 }}
+            initial={{ opacity: 0, y: 90, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 210, damping: 13, delay: 0.65 }}
             className="glass-card"
             style={{
               padding: 24,
               textAlign: 'center',
               borderTop: '6px solid #AEB6BF',
-              minHeight: 330,
+              minHeight: 310,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-              <Medal size={34} color="#7A8691" strokeWidth={2.2} />
+              <Medal size={34} color="#E2E8F0" strokeWidth={2.2} />
               <PlayerAvatarIcon avatar={second?.avatar ?? 'gift'} size={64} />
               <Heading level={2} justify="center">
                 {second?.name ?? '—'}
@@ -134,23 +179,27 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
 
           {/* 1st Place */}
           <motion.div
-            initial={{ opacity: 0, y: 60, scale: 0.94 }}
+            initial={{ opacity: 0, y: 110, scale: 0.78 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: 'spring', bounce: 0.26, delay: 0.5 }}
-            className="glass-card"
+            transition={{ type: 'spring', stiffness: 200, damping: 11, delay: 1.15 }}
+            className="glass-card gold-glow"
             style={{
               padding: 28,
               textAlign: 'center',
-              borderTop: '8px solid #D4AF37',
-              minHeight: 405,
+              borderTop: '8px solid #FFD166',
+              minHeight: 370,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              boxShadow: '0 24px 60px -18px rgba(212, 175, 55, 0.45)',
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-              <Crown size={44} color="#C99700" strokeWidth={2.2} />
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <Crown size={44} color="#FFD166" strokeWidth={2.2} />
+              </motion.div>
               <PlayerAvatarIcon avatar={first?.avatar ?? 'crown'} size={78} />
               <Heading level={1} justify="center">
                 {first?.name ?? '—'}
@@ -171,22 +220,22 @@ export function HostPodium({ sortedPlayers, onRequestReset }: HostPodiumProps) {
 
           {/* 3rd Place */}
           <motion.div
-            initial={{ opacity: 0, y: 36 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', bounce: 0.22, delay: 0.1 }}
+            initial={{ opacity: 0, y: 80, scale: 0.85 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 210, damping: 13, delay: 0.25 }}
             className="glass-card"
             style={{
               padding: 24,
               textAlign: 'center',
               borderTop: '6px solid #CD7F32',
-              minHeight: 280,
+              minHeight: 265,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-              <Award size={32} color="#B46E2E" strokeWidth={2.2} />
+              <Award size={32} color="#E6A15C" strokeWidth={2.2} />
               <PlayerAvatarIcon avatar={third?.avatar ?? 'star'} size={58} />
               <Heading level={2} justify="center">
                 {third?.name ?? '—'}

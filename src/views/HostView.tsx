@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { HOST_PIN_STORAGE_KEY } from '../lib/constants';
 import { computeRemainingMs, sortLeaderboard } from '../lib/scoring';
@@ -24,12 +25,36 @@ export function HostView() {
   const lastTickSecRef = useRef<number | null>(null);
   const lastCountdownSecRef = useRef<number | null>(null);
   const autoAdvancedRef = useRef<string | null>(null);
+  const prevPlayerCountRef = useRef<number>(0);
 
   const sortedPlayers = useMemo(() => sortLeaderboard(players), [players]);
 
   useEffect(() => {
+    if (room?.phase === 'LOBBY' && players.length > prevPlayerCountRef.current && prevPlayerCountRef.current >= 0) {
+      if (players.length > 0) {
+        holidayAudio.playPlayerJoin();
+      }
+    }
+    prevPlayerCountRef.current = players.length;
+  }, [players.length, room?.phase]);
+
+  useEffect(() => {
     holidayAudio.onTrackChange((title) => setMusicTrackTitle(title));
   }, []);
+
+  // Auto-desbloquear música al primer toque/clic si el navegador bloqueó autoplay al recargar
+  useEffect(() => {
+    if (!pin || muted) return;
+    const onFirstGesture = () => {
+      holidayAudio.unlock();
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', onFirstGesture, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('keydown', onFirstGesture);
+    };
+  }, [pin, muted]);
 
   const handleUnlock = (verifiedPin: string) => {
     sessionStorage.setItem(HOST_PIN_STORAGE_KEY, verifiedPin);
@@ -122,72 +147,86 @@ export function HostView() {
 
   const remainingMs = computeRemainingMs(room, nowMs + serverOffsetMs);
   const currentQuestion = questions[room.current_question_index];
+  const phaseKey =
+    room.phase === 'LOBBY' || room.phase === 'PODIUM'
+      ? room.phase
+      : `${room.phase}-${room.current_question_index}`;
 
   return (
     <>
-      {room.phase === 'LOBBY' && (
-        <HostLobby
-          players={players}
-          muted={muted}
-          musicTrackTitle={musicTrackTitle}
-          onToggleMute={handleToggleMute}
-          onNextTrack={handleNextTrack}
-          onStart={() => {
-            holidayAudio.unlock();
-            void hostAction(pin, 'start');
-          }}
-          onKickPlayer={(playerId) => void hostAction(pin, 'kick', { playerId })}
-        />
-      )}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={phaseKey}
+          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -14, scale: 0.98 }}
+          transition={{ type: 'spring', bounce: 0.12, duration: 0.36 }}
+        >
+          {room.phase === 'LOBBY' && (
+            <HostLobby
+              players={players}
+              muted={muted}
+              musicTrackTitle={musicTrackTitle}
+              onToggleMute={handleToggleMute}
+              onNextTrack={handleNextTrack}
+              onStart={() => {
+                holidayAudio.unlock();
+                void hostAction(pin, 'start');
+              }}
+              onKickPlayer={(playerId) => void hostAction(pin, 'kick', { playerId })}
+            />
+          )}
 
-      {room.phase === 'GET_READY' && (
-        <HostGetReady
-          question={currentQuestion}
-          questionIndex={room.current_question_index}
-          totalQuestions={questions.length || 24}
-          remainingMs={remainingMs}
-        />
-      )}
+          {room.phase === 'GET_READY' && (
+            <HostGetReady
+              question={currentQuestion}
+              questionIndex={room.current_question_index}
+              totalQuestions={questions.length || 24}
+              remainingMs={remainingMs}
+            />
+          )}
 
-      {(room.phase === 'QUESTION' || room.phase === 'PAUSED') && currentQuestion && (
-        <HostQuestion
-          phase={room.phase}
-          question={currentQuestion}
-          questionIndex={room.current_question_index}
-          totalQuestions={questions.length || 24}
-          remainingMs={remainingMs}
-          answeredCount={room.answered_count}
-          totalPlayers={players.length}
-          muted={muted}
-          onToggleMute={handleToggleMute}
-          onPause={() => void hostAction(pin, 'pause')}
-          onResume={() => void hostAction(pin, 'resume')}
-          onRevealNow={() => void hostAction(pin, 'reveal')}
-          onRequestReset={() => setResetOpen(true)}
-        />
-      )}
+          {(room.phase === 'QUESTION' || room.phase === 'PAUSED') && currentQuestion && (
+            <HostQuestion
+              phase={room.phase}
+              question={currentQuestion}
+              questionIndex={room.current_question_index}
+              totalQuestions={questions.length || 24}
+              remainingMs={remainingMs}
+              answeredCount={room.answered_count}
+              totalPlayers={players.length}
+              muted={muted}
+              onToggleMute={handleToggleMute}
+              onPause={() => void hostAction(pin, 'pause')}
+              onResume={() => void hostAction(pin, 'resume')}
+              onRevealNow={() => void hostAction(pin, 'reveal')}
+              onRequestReset={() => setResetOpen(true)}
+            />
+          )}
 
-      {room.phase === 'REVEAL' && currentQuestion && (
-        <HostReveal
-          question={currentQuestion}
-          questionIndex={room.current_question_index}
-          totalQuestions={questions.length || 24}
-          correctOption={room.revealed_correct_option ?? 1}
-          voteCounts={room.vote_counts}
-          sortedPlayers={sortedPlayers}
-          muted={muted}
-          onToggleMute={handleToggleMute}
-          onNext={() => void hostAction(pin, 'next')}
-          onRequestReset={() => setResetOpen(true)}
-        />
-      )}
+          {room.phase === 'REVEAL' && currentQuestion && (
+            <HostReveal
+              question={currentQuestion}
+              questionIndex={room.current_question_index}
+              totalQuestions={questions.length || 24}
+              correctOption={room.revealed_correct_option ?? 1}
+              voteCounts={room.vote_counts}
+              sortedPlayers={sortedPlayers}
+              muted={muted}
+              onToggleMute={handleToggleMute}
+              onNext={() => void hostAction(pin, 'next')}
+              onRequestReset={() => setResetOpen(true)}
+            />
+          )}
 
-      {room.phase === 'PODIUM' && (
-        <HostPodium
-          sortedPlayers={sortedPlayers}
-          onRequestReset={() => setResetOpen(true)}
-        />
-      )}
+          {room.phase === 'PODIUM' && (
+            <HostPodium
+              sortedPlayers={sortedPlayers}
+              onRequestReset={() => setResetOpen(true)}
+            />
+          )}
+        </motion.div>
+      </AnimatePresence>
 
       <AlertDialog
         isOpen={resetOpen}

@@ -33,6 +33,7 @@ import { computeRemainingMs, formatSeconds, sortLeaderboard } from '../lib/scori
 import { joinPlayer, sendHeartbeat, submitAnswer } from '../lib/supabase';
 import { useTriviaRealtime } from '../lib/useTriviaRealtime';
 import { KahootShape } from '../components/KahootShape';
+import { ConfettiCanvas } from '../components/ConfettiCanvas';
 import { AVATAR_DEFS, PlayerAvatarIcon } from '../components/PlayerAvatarIcon';
 
 interface StoredSession {
@@ -668,10 +669,15 @@ export function PlayerView() {
           zIndex: 1,
         }}
       >
+        {isCorrect && <ConfettiCanvas withFireworks={false} />}
         <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: 'spring', bounce: 0.22, duration: 0.4 }}
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={
+            isCorrect
+              ? { opacity: 1, scale: [0.85, 1.06, 1] }
+              : { opacity: 1, scale: 1, x: [0, -10, 10, -7, 7, 0] }
+          }
+          transition={{ type: 'spring', stiffness: 220, damping: 14 }}
           style={{
             maxWidth: 420,
             width: '100%',
@@ -679,6 +685,8 @@ export function PlayerView() {
             flexDirection: 'column',
             alignItems: 'center',
             gap: 10,
+            position: 'relative',
+            zIndex: 6,
           }}
         >
           {isCorrect ? (
@@ -745,6 +753,7 @@ export function PlayerView() {
         zIndex: 1,
       }}
     >
+      {myRank >= 1 && myRank <= 3 && <ConfettiCanvas withFireworks />}
       <motion.div
         initial={{ opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}

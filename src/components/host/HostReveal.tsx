@@ -121,8 +121,12 @@ export function HostReveal({
             const votes = voteCounts[idx] ?? 0;
             const pct = Math.round((votes / maxVotes) * 100);
             return (
-              <div
+              <motion.div
                 key={opt.index}
+                initial={isCorrect ? { scale: 0.92 } : undefined}
+                animate={isCorrect ? { scale: [0.95, 1.03, 1] } : undefined}
+                transition={{ type: 'spring', stiffness: 240, damping: 14 }}
+                className={isCorrect ? 'gold-glow' : undefined}
                 style={{
                   padding: '14px 16px',
                   borderRadius: 16,
@@ -165,7 +169,7 @@ export function HostReveal({
                     }}
                   />
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </motion.div>

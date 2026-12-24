@@ -158,14 +158,25 @@ export function HostQuestion({
             <Users size={18} />
             <Text size="lg" color="secondary" weight="semibold">
               Respuestas recibidas:{' '}
-              <span className="tabular-nums" style={{ color: '#FFD166', fontWeight: 800 }}>
+              <motion.span
+                key={answeredCount}
+                initial={{ scale: 1.45 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+                className="tabular-nums"
+                style={{ display: 'inline-block', color: '#FFD166', fontWeight: 800 }}
+              >
                 {answeredCount} de {totalPlayers}
-              </span>
+              </motion.span>
             </Text>
           </div>
         </div>
 
-        <div
+        <motion.div
+          key={phase === 'PAUSED' ? 'paused' : remainingSec}
+          initial={{ scale: isUrgent ? 1.18 : 1.07 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 340, damping: 18 }}
           className="tabular-nums"
           style={{
             width: 112,
@@ -181,7 +192,7 @@ export function HostQuestion({
           }}
         >
           {phase === 'PAUSED' ? <Pause size={38} /> : remainingSec}
-        </div>
+        </motion.div>
       </motion.div>
 
       {/* 4 Options */}
@@ -197,9 +208,9 @@ export function HostQuestion({
         {KAHOOT_OPTIONS.map((opt, idx) => (
           <motion.div
             key={opt.index}
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: 'spring', bounce: 0.14, duration: 0.4, delay: idx * 0.05 }}
+            initial={{ opacity: 0, x: idx % 2 === 0 ? -85 : 85, scale: 0.92 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 16, delay: idx * 0.06 }}
             className="kahoot-btn"
             style={{
               backgroundColor: opt.color,
