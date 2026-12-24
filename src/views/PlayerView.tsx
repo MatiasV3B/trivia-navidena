@@ -452,21 +452,20 @@ export function PlayerView() {
           </div>
 
           {photo && (
-            <motion.img
+            <img
               src={photo}
               alt={currentQuestion?.persona ?? ''}
               loading="eager"
               decoding="sync"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 18 }}
               className="gold-glow"
               style={{
-                width: 196,
-                height: 228,
-                borderRadius: 22,
-                objectFit: 'cover',
-                objectPosition: 'center 20%',
+                maxWidth: 240,
+                maxHeight: 260,
+                width: 'auto',
+                height: 'auto',
+                borderRadius: 20,
+                objectFit: 'contain',
+                background: 'rgba(0, 0, 0, 0.25)',
                 border: '3px solid #FFD166',
                 display: 'block',
               }}

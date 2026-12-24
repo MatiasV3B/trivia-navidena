@@ -157,10 +157,10 @@ export function HostView() {
       <AnimatePresence mode="wait">
         <motion.div
           key={phaseKey}
-          initial={{ opacity: 0, y: 18, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -14, scale: 0.98 }}
-          transition={{ type: 'spring', bounce: 0.12, duration: 0.36 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.28, ease: 'easeOut' }}
         >
           {room.phase === 'LOBBY' && (
             <HostLobby

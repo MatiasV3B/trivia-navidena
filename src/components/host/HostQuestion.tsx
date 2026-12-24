@@ -49,7 +49,7 @@ export function HostQuestion({
       style={{
         minHeight: '100dvh',
         padding: '58px 36px 96px',
-        maxWidth: 1360,
+        maxWidth: 1420,
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
@@ -123,16 +123,16 @@ export function HostQuestion({
       {/* Question + Timer */}
       <motion.div
         key={`qcard-${questionIndex}`}
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', bounce: 0.1, duration: 0.38 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
         className="glass-card"
         style={{
-          padding: '32px 38px',
+          padding: '28px 36px',
           display: 'grid',
           gridTemplateColumns: photo ? 'auto 1fr auto' : '1fr auto',
           alignItems: 'center',
-          gap: 28,
+          gap: 32,
         }}
       >
         {photo && (
@@ -143,11 +143,12 @@ export function HostQuestion({
             decoding="sync"
             className="gold-glow"
             style={{
-              width: 164,
-              height: 196,
-              borderRadius: 20,
-              objectFit: 'cover',
-              objectPosition: 'center 20%',
+              height: 220,
+              maxWidth: 250,
+              width: 'auto',
+              borderRadius: 18,
+              objectFit: 'contain',
+              background: 'rgba(0, 0, 0, 0.25)',
               border: '3px solid #FFD166',
               display: 'block',
             }}

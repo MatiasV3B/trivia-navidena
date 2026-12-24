@@ -38,33 +38,36 @@ export function HostGetReady({
     >
       <motion.div
         key={questionIndex}
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', bounce: 0.12, duration: 0.44 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
         className="glass-card"
         style={{
-          padding: '40px 48px',
+          padding: '44px 52px',
           width: '100%',
-          maxWidth: photo ? 1120 : 960,
+          maxWidth: photo ? 1340 : 960,
           display: 'grid',
-          gridTemplateColumns: photo ? 'minmax(230px, 330px) 1fr' : '1fr',
+          gridTemplateColumns: photo ? 'minmax(300px, 440px) 1fr' : '1fr',
           alignItems: 'center',
-          gap: photo ? 44 : 22,
+          gap: photo ? 52 : 22,
         }}
       >
         {photo && (
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 210, damping: 18, delay: 0.05 }}
+          <div
             className="gold-glow"
             style={{
-              width: 'clamp(230px, 24vw, 330px)',
-              height: 'clamp(280px, 38vh, 410px)',
-              borderRadius: 26,
+              width: '100%',
+              maxWidth: 440,
+              maxHeight: '56vh',
+              borderRadius: 24,
               padding: 4,
-              background: 'linear-gradient(145deg, #FFD166, #D4AF37)',
+              background: 'rgba(0, 0, 0, 0.28)',
+              border: '3px solid #FFD166',
               justifySelf: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
             }}
           >
             <img
@@ -74,14 +77,14 @@ export function HostGetReady({
               decoding="sync"
               style={{
                 width: '100%',
-                height: '100%',
-                borderRadius: 22,
-                objectFit: 'cover',
-                objectPosition: 'center 20%',
+                height: 'auto',
+                maxHeight: '54vh',
+                borderRadius: 18,
+                objectFit: 'contain',
                 display: 'block',
               }}
             />
-          </motion.div>
+          </div>
         )}
 
         <div
