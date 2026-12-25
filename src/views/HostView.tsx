@@ -12,6 +12,7 @@ import { HostGetReady } from '../components/host/HostGetReady';
 import { HostQuestion } from '../components/host/HostQuestion';
 import { HostReveal } from '../components/host/HostReveal';
 import { HostPodium } from '../components/host/HostPodium';
+import { HostTvToolbar } from '../components/host/HostTvToolbar';
 
 export function HostView() {
   const [pin, setPin] = useState<string | null>(() => sessionStorage.getItem(HOST_PIN_STORAGE_KEY));
@@ -130,7 +131,12 @@ export function HostView() {
   }, [room?.phase, room?.current_question_index]);
 
   if (!pin) {
-    return <HostPinGate onUnlocked={handleUnlock} />;
+    return (
+      <>
+        <HostPinGate onUnlocked={handleUnlock} />
+        <HostTvToolbar />
+      </>
+    );
   }
 
   if (loading && !room) {
@@ -139,6 +145,7 @@ export function HostView() {
         <span className="loading-on-dark" style={{ fontSize: '1.25rem', fontWeight: 700 }}>
           Cargando sala de TV...
         </span>
+        <HostTvToolbar />
       </div>
     );
   }
@@ -240,6 +247,8 @@ export function HostView() {
           void hostAction(pin, 'reset', { clearPlayers: false });
         }}
       />
+
+      <HostTvToolbar />
     </>
   );
 }
